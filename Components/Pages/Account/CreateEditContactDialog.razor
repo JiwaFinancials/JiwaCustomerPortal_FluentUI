@@ -1,0 +1,141 @@
+﻿@inherits FluentDialogInstance
+@inject WebPortalUserSessionStateContainer WebPortalUserSessionStateContainer
+
+<FluentDialogBody>
+    <FluentStack Orientation="Orientation.Vertical" Class="container">
+        <FluentStack Orientation="Orientation.Horizontal" Class="container">
+            <FluentTextInput Label="Title:" @bind-Value="@ContactName.Title" Style="max-width: 10%;" />
+            <FluentSpacer Width="10px"></FluentSpacer>
+            <FluentTextInput Label="FirstName:" @bind-Value="@ContactName.FirstName" Style="max-width: 100%;" />
+            <FluentSpacer Width="10px"></FluentSpacer>
+            <FluentTextInput Label="Surname:" @bind-Value="@ContactName.Surname" Style="max-width: 100%;" />
+        </FluentStack>
+        <FluentTextInput Label="Phone:" @bind-Value="@ContactName.Mobile" Style="max-width: 100%;" />
+        <FluentTextInput Label="Email:" @bind-Value="@ContactName.EmailAddress" Style="max-width: 100%;" />
+        <FluentSpacer Width="10px"></FluentSpacer>
+        <FluentCard Appearance="@CardAppearance.Filled">
+            <h5 class="panel-title">Tags</h5>
+
+            @foreach (JiwaFinancials.Jiwa.JiwaServiceModel.Tags.Tag tag in ContactName.TagMemberships)
+            {
+                <FluentBadge @key="tag" Content="@tag.Text" Size=BadgeSize.ExtraLarge>
+                    @* Keep the button above the badge's border overlay so it receives clicks. *@
+                    <FluentButton OnClick="_ => RemoveTag(tag)"
+                                  Appearance="ButtonAppearance.Transparent"
+                                  Size="ButtonSize.Small"
+                                  IconOnly="true"
+                                  Title="@($"Remove tag {tag.Text}")"
+                                  Style="position: relative; z-index: 1; margin-inline-start: 4px; width: 20px; min-width: 20px; height: 20px; padding: 0; color: inherit;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-x-circle" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
+                            <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708" />
+                        </svg>
+                    </FluentButton>
+                </FluentBadge>
+            }
+            <FluentSpacer Width="10px"></FluentSpacer>
+
+            <FluentSelect Label="Add a tag:"
+                          Placeholder="Select a tag"
+                          Appearance="@ListAppearance.Outline"
+                          Items="@selectableTags"
+                          OptionText="@(tag => $"{tag?.Text}")"
+                          OptionValueToString="@(tag => tag?.RecID)"
+                          @bind-Value="@selectedTagValue" />
+            <FluentSpacer Width="10px"></FluentSpacer>
+            <FluentButton OnClick="(() => AddSelectedTag())" Appearance="ButtonAppearance.Primary">
+                Add Selected Tag
+                <svg style="margin-inline-start: 0.35rem;" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
+                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
+                    <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4" />
+                </svg>
+            </FluentButton>
+        </FluentCard>
+    </FluentStack>
+</FluentDialogBody>
+
+@code {
+    // A class is updatable, simple types are not
+    [Parameter]
+    public JiwaFinancials.Jiwa.JiwaServiceModel.Debtors.DebtorContactName ContactName { get; set; } = new();
+
+    private List<JiwaFinancials.Jiwa.JiwaServiceModel.Tags.Tag> Tags { get; set; } = new List<JiwaFinancials.Jiwa.JiwaServiceModel.Tags.Tag>();
+    private string? statusMessage;
+    private JiwaFinancials.Jiwa.JiwaServiceModel.Tags.Tag[] selectableTags;
+    private JiwaFinancials.Jiwa.JiwaServiceModel.Tags.Tag selectedTagValue;
+
+    // Initialize the dialog
+    protected override void OnInitializeDialog(DialogOptionsHeader header, DialogOptionsFooter footer)
+    {
+        header.Title = $"Create / Edit Contact Name";
+        footer.SecondaryAction.Visible = true;        
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        await ReadTags();
+        BuildSelectableTags();
+    }
+
+    private void BuildSelectableTags()
+    {
+        List<JiwaFinancials.Jiwa.JiwaServiceModel.Tags.Tag> selectableTagList = new List<JiwaFinancials.Jiwa.JiwaServiceModel.Tags.Tag>();
+        foreach (JiwaFinancials.Jiwa.JiwaServiceModel.Tags.Tag tag in Tags.Where(x => !ContactName.TagMemberships.Any(y => y.RecID == x.RecID)))
+        {
+            selectableTagList.Add(tag);
+        }
+        selectableTags = selectableTagList.ToArray();
+    }
+
+    // Handle the action click
+    protected override async Task OnActionClickedAsync(bool primary)
+    {
+        if (primary)
+        {
+            await DialogInstance.CloseAsync("Yes");
+        }
+        else
+        {
+            await DialogInstance.CancelAsync();
+        }
+    }
+
+    private async Task ReadTags()
+    {
+        try
+        {
+            List<JiwaFinancials.Jiwa.JiwaServiceModel.Debtors.DebtorContactNameTag> debtorContactNameTags = await JiwaAPI.GetAsync(new JiwaFinancials.Jiwa.JiwaServiceModel.DebtorContactNameTagGETManyRequest(), WebPortalUserSessionStateContainer.WebPortalUserSession.Id, null);
+            foreach (JiwaFinancials.Jiwa.JiwaServiceModel.Debtors.DebtorContactNameTag debtorContactNameTag in debtorContactNameTags.OrderBy(x => x.Text))
+            {                
+                Tags.Add(new JiwaFinancials.Jiwa.JiwaServiceModel.Tags.Tag() { RecID = debtorContactNameTag.RecID, Text = debtorContactNameTag.Text });
+            }
+
+        }
+        catch (Exception ex)
+        {
+            statusMessage = ex.Message;
+        }
+    }
+
+    private void RemoveTag(JiwaFinancials.Jiwa.JiwaServiceModel.Tags.Tag tag)
+    {
+        ContactName.TagMemberships.Remove(tag);
+        // After removing a tag, we need to rebuild the selectable tags list so that the removed tag is available to be added again.
+        BuildSelectableTags();
+    }
+
+    private async void AddSelectedTag()
+    {
+        if (selectedTagValue != null)
+        {
+            if (ContactName.TagMemberships.FirstOrDefault(x => x.RecID == selectedTagValue.RecID) == null)
+            {
+                ContactName.TagMemberships.Add(selectedTagValue);
+                // Make the selected tag now the next tag in the list of tags not already selected.
+                // This lets the user just blindly press the add button repeatedly, adding tags without having to move the mouse to re-select an item in the drop-down
+                selectedTagValue = Tags.Where(x => !ContactName.TagMemberships.Any(y => y.RecID == x.RecID) && string.Compare(x.Text, selectedTagValue.Text) == 1).FirstOrDefault();
+            }
+        }
+    }
+}

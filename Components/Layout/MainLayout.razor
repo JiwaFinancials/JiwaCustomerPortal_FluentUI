@@ -1,0 +1,131 @@
+﻿@rendermode InteractiveServer
+@inherits LayoutComponentBase
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
+
+@inject IThemeService ThemeService
+@inject WebPortalUserSessionStateContainer WebPortalUserSessionStateContainer
+@inject ProtectedLocalStorage ProtectedLocalStore
+@inject NavigationManager NavigationManager
+@inject BrowserService BrowserService
+
+<FluentLayout>
+    <FluentLayoutItem Area="LayoutArea.Header">
+        <FluentLayoutHamburger />
+        <FluentText Weight="TextWeight.Bold" Size="TextSize.Size600">Jiwa Customer Portal</FluentText>
+        <FluentSpacer />
+
+        @if (WebPortalUserSessionStateContainer.WebPortalUserSession != null)
+        {
+            @if (@WebPortalUserSessionStateContainer.WebPortalUserSession.AuthProvider == "credentials")
+            {
+                <FluentProfileMenu Title="@($"{WebPortalUserSessionStateContainer.WebPortalUserSession.JiwaStaffFirstname} {WebPortalUserSessionStateContainer.WebPortalUserSession.JiwaStaffSurname}")"
+                                   StatusSize=BadgeSize.Medium
+                                   ImageInitials="@($"{WebPortalUserSessionStateContainer.WebPortalUserSession.JiwaStaffFirstname.FirstOrDefault()}{WebPortalUserSessionStateContainer.WebPortalUserSession.JiwaStaffSurname.FirstOrDefault()}")"
+                                   ImageSize=AvatarSize.Size32>
+
+                    <FluentProfilePopover HeaderLabel="@($"{Config.PhysicalWarehouseDescription} / {Config.LogicalWarehouseDescription}")"
+                                          HeaderLinkLabel="Sign out"
+                                          OnHeaderLinkClick="@(() => NavigationManager.NavigateTo("/User/SignOut"))"
+                                          ImageInitials="@($"{WebPortalUserSessionStateContainer.WebPortalUserSession.JiwaStaffFirstname.FirstOrDefault()}{WebPortalUserSessionStateContainer.WebPortalUserSession.JiwaStaffSurname.FirstOrDefault()}")"
+                                          FullName="@($"{WebPortalUserSessionStateContainer.WebPortalUserSession.JiwaStaffFirstname} {WebPortalUserSessionStateContainer.WebPortalUserSession.JiwaStaffSurname}")"
+                                          EMail="@WebPortalUserSessionStateContainer.WebPortalUserSession.JiwaStaffEmailAddress"
+                                          Width="330px" />
+                </FluentProfileMenu>
+            }
+            else
+            {                
+                <FluentProfileMenu Title="@($"{WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorContactNameFirstName} {WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorContactNameSurname}")"
+                                   StatusSize=BadgeSize.Medium
+                                   ImageInitials="@($"{WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorContactNameFirstName.FirstOrDefault()}{WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorContactNameSurname.FirstOrDefault()}")"
+                                   ImageSize=AvatarSize.Size32>
+
+                    <FluentProfilePopover HeaderLabel="@WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorName"
+                                          HeaderLinkLabel="Sign out"
+                                          OnHeaderLinkClick="@(() => NavigationManager.NavigateTo("/User/SignOut"))"
+                                          ImageInitials="@($"{WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorContactNameFirstName.FirstOrDefault()}{WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorContactNameSurname.FirstOrDefault()}")"
+                                          FullName="@($"{WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorContactNameFirstName} {WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorContactNameSurname}")"
+                                          EMail="@WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorContactNameEmailAddress"
+                                          Width="330px"/>
+                </FluentProfileMenu>
+            }            
+        }
+        else
+        {
+            <FluentAnchorButton Href="/User/SignIn" Appearance="ButtonAppearance.Primary">Sign In</FluentAnchorButton>
+        }
+
+        <button class="theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="@(_isDarkMode ? "true" : "false")" @onclick="ToggleThemeAsync">
+            <span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"></span></span>
+            <span>Dark mode</span>
+        </button>
+    </FluentLayoutItem>
+    <FluentLayoutItem Area="LayoutArea.Navigation">
+        <NavMenu />
+    </FluentLayoutItem>
+    <FluentLayoutItem Area="LayoutArea.Content" Class="main">
+        <div class="content">
+            <StatusMessage Message="@statusMessage" />
+            @Body
+        </div>
+    </FluentLayoutItem>
+
+    <FluentLayoutItem Area="LayoutArea.Footer">
+        <div style="display: flex">
+            <FluentLink Href="https://www.fluentui-blazor.net" Target="LinkTarget.Blank" IconEnd="@(new Icons.Regular.Size16.ArrowExit())">
+                Documentation and demos
+                </FluentLink>
+            <FluentSpacer />
+                <FluentLink Href="https://learn.microsoft.com/en-us/aspnet/core/blazor" Target="LinkTarget.Blank" IconEnd="@(new Icons.Regular.Size16.ArrowExit())">
+                About Blazor
+            </FluentLink>
+        </div>
+    </FluentLayoutItem>
+</FluentLayout>
+
+<FluentDialogProvider @rendermode="RenderMode.InteractiveServer" />
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+@code {
+    private bool _isDarkMode;
+    private string? statusMessage;    
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+        
+        _isDarkMode = await ThemeService.IsDarkModeAsync();            
+        
+        await BrowserService.GetUserLocalDateFormat();
+        // Setting the protected local store of the WebPortalUserSessionStateContainer will cause a re-authenticate if there is a stored ss-id
+        try
+        {
+            await WebPortalUserSessionStateContainer.SetProtectedLocalStore(ProtectedLocalStore);                
+        }
+        catch (Exception ex)
+        {
+            if (ex.Message.StartsWith("The payload was invalid"))
+            {
+                // This just means the browser storage we tried to read for the ss-id was stale, we can ignore this - they'll just need to re-authenticate
+            }
+            else
+            {
+                statusMessage = ex.Message;
+                throw;
+            }
+        }                    
+
+        StateHasChanged();
+    }
+
+    private async Task ToggleThemeAsync()
+    {
+        await ThemeService.SwitchThemeAsync();
+        _isDarkMode = await ThemeService.IsDarkModeAsync();
+    }
+}

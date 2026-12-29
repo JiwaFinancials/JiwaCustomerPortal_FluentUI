@@ -1,0 +1,392 @@
+﻿@page "/User/SignIn"
+@inject JiwaCustomerPortal_FluentUI.Services.StaffLoginAccess StaffLoginAccess
+@inject NavigationManager NavigationManager
+@inject ProtectedLocalStorage ProtectedLocalStore
+@inject WebPortalUserSessionStateContainer WebPortalUserSessionStateContainer
+@inject ILogger<SignIn> Logger
+
+@using ServiceStack;
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
+@using JiwaCustomerPortal_FluentUI.Components.AutoQueryGrid
+
+<h3>SignIn</h3>
+
+<div class="row">
+    <div class="col-md-4">
+        @if (APIRequestInProgress)
+        {
+            <Throbber></Throbber>
+        }
+        <section> 
+            @if (!Config.AllowCustomerLogin && !StaffLoginAccess.IsAllowed)
+            {
+                <StatusMessage Message="No sign-in methods are available from your IP address. Please contact your administrator." />
+            }
+            else
+            {
+                <StatusMessage Message="@errorMessage" Intent=@statusMessageIntent />
+            }
+
+            @if (Config.AllowCustomerLogin || StaffLoginAccess.IsAllowed)
+            {
+                @if (StaffLoginAccess.IsAllowed && Config.AllowCustomerLogin)
+                {
+                    <FluentSwitch Id="signInAsStaffMember" @bind-Value="SignInAsStaffMember">Sign in as staff member</FluentSwitch>
+                }
+                else
+                {
+                    if (Config.AllowCustomerLogin)
+                    {
+                        SignInAsStaffMember = false;
+                    }
+                    else if (StaffLoginAccess.IsAllowed)
+                    {
+                        SignInAsStaffMember = true;
+                    }
+                }
+
+                @if (!SignInAsStaffMember)
+                {
+                    @if (hasMultipleUserIdentitiesWithEmailAddress)
+                    {
+                        <JiwaAPIAutoQueryGrid Name="ContactNameMultiple" 
+                            Model="JiwaFinancials.Jiwa.JiwaServiceModel.Tables.v_Jiwa_DB_ContactNameMultiple"
+                            QueryType="JiwaFinancials.Jiwa.JiwaServiceModel.Tables.v_Jiwa_DB_ContactNameMultipleQuery" 
+                            AutoQuery="@DebtorContactNameMultipleAutoQuery"
+                            ShowPageNavigationHeader="false"
+                            HiddenColumns=@(new List<String> {"RecID"})
+                            CaptionMaps=@(new Dictionary<string, string> { ["Name"] = "Company", ["FirstName"] = "First Name"} )
+                            ItemSelectable="true"
+                            AddSelectButtonColumn="true"
+                            ItemSelectedCallbackMethod="@ItemSelected"
+                            AuthType="AuthTypes.JiwaAPIKey"
+                            APIExceptionCallbackMethod="@APIException">
+                        </JiwaAPIAutoQueryGrid>
+                    }
+
+                    <EditForm Model="Input" method="post" OnValidSubmit="SignInUser" FormName="signin">
+                        <DataAnnotationsValidator />                
+                        <hr /> 
+                        <h2>Customer Sign in</h2>
+                        <ValidationSummary class="text-danger" role="alert" />
+                        <div class="form-floating mb-3">
+                            <FluentTextInput @bind-Value="Input.Email" Class="full-width" autocomplete="username" aria-required="true" placeholder="name@example.com" Label="Email" />
+                            <ValidationMessage For="() => Input.Email" class="text-danger" />
+                        </div>
+                        <div class="form-floating mb-3">
+                            <FluentTextInput TextInputType="TextInputType.Password" @bind-Value="Input.Password" Class="full-width" autocomplete="current-password" aria-required="true" placeholder="password" Label="Password" />
+                            <ValidationMessage For="() => Input.Password" class="text-danger" />
+                        </div>
+                        <div class="checkbox mb-3">
+                            <label class="form-label">
+                                <FluentCheckbox @bind-Value="Input.RememberMe" />
+                                Remember me
+                            </label>
+                        </div>
+                        <div>
+                            <FluentButton Type="ButtonType.Submit" Class="full-width" Appearance="ButtonAppearance.Primary">Sign in</FluentButton>
+                        </div>
+                        <div>
+                            <p>
+                                @if(SignInAsStaffMember)
+                                {
+                                    <a href="User/ForgotPassword/Staff">Forgot your password?</a>
+                                }
+                                else
+                                {
+                                    <a href="User/ForgotPassword/User">Forgot your password?</a>
+                                }                                
+                            </p>                    
+                        </div>
+                    </EditForm>
+                }
+                else
+                {
+                    <EditForm Model="StaffInput" method="post" OnValidSubmit="SignInUser" FormName="signin">
+                        <DataAnnotationsValidator />            
+                        <hr />
+                        <h2>Staff Sign in</h2>
+                        <ValidationSummary class="text-danger" role="alert" />
+                        <div class="form-floating mb-3">
+                            <FluentTextInput @bind-Value="StaffInput.Username" Class="full-width" autocomplete="username" aria-required="true" placeholder="yourusername" Label="Username" />
+                            <ValidationMessage For="() => StaffInput.Username" class="text-danger" />
+                        </div>
+                        <div class="form-floating mb-3">
+                            <FluentTextInput TextInputType="TextInputType.Password" @bind-Value="StaffInput.Password" Class="full-width" autocomplete="current-password" aria-required="true" placeholder="password" Label="Password" />
+                            <ValidationMessage For="() => StaffInput.Password" class="text-danger" />
+                        </div>
+                        <div class="checkbox mb-3">
+                            <label class="form-label">
+                                <FluentCheckbox @bind-Value="Input.RememberMe" />
+                                Remember me
+                            </label>
+                        </div>
+                        <div>
+                            <FluentButton Type="ButtonType.Submit" Class="full-width" Appearance="ButtonAppearance.Primary">Sign in</FluentButton>
+                        </div>
+                        <div>
+                            <p>
+                                @if (SignInAsStaffMember)
+                                {
+                                    <a href="User/ForgotPassword/Staff">Forgot your password?</a>
+                                }
+                                else
+                                {
+                                    <a href="User/ForgotPassword/User">Forgot your password?</a>
+                                }                                
+                            </p>
+                        </div>
+                    </EditForm>
+                }
+            }
+        </section>
+    </div>
+</div>
+
+@code {
+    private string? errorMessage;
+    private MessageBarIntent? statusMessageIntent { get; set; }
+    // APIRequestInProgress cannot be simply set to true and restored to original state, due to race conditions arising from asynchronous
+    // calls - so we use a counter instead, and increment or decrement that - and we look at the APIRequestInProgressCount to determine if a request is currently in progress or not.
+    private int APIRequestInProgressCount = 0;
+    public bool APIRequestInProgress => APIRequestInProgressCount > 0;
+    private bool hasMultipleUserIdentitiesWithEmailAddress;
+    private JiwaFinancials.Jiwa.JiwaServiceModel.Tables.v_Jiwa_DB_ContactNameMultipleQuery DebtorContactNameMultipleAutoQuery;
+    private JiwaFinancials.Jiwa.JiwaServiceModel.Tables.v_Jiwa_DB_ContactNameMultiple selectedContact { get; set; }
+    private bool _SignInAsStaffMember;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = new();
+
+    [SupplyParameterFromForm]
+    private StaffInputModel StaffInput { get; set; } = new();
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        DebtorContactNameMultipleAutoQuery = new JiwaFinancials.Jiwa.JiwaServiceModel.Tables.v_Jiwa_DB_ContactNameMultipleQuery()
+        {
+            OrderBy = "Name",
+            Fields = "RecID,Name,FirstName,Surname",
+            Take = 10
+        };
+    }
+
+    public bool SignInAsStaffMember
+    {
+        get
+        {
+            return _SignInAsStaffMember;
+        }
+
+        set
+        {
+            _SignInAsStaffMember = value;
+        }
+    }
+
+    public async Task SignInUser()
+    {
+        errorMessage = null;
+        statusMessageIntent = null;
+
+        if (SignInAsStaffMember && !StaffLoginAccess.IsAllowed)
+        {
+            Logger.LogWarning("Staff login denied for remote IP {RemoteIpAddress}.", StaffLoginAccess.RemoteIpAddress);
+            errorMessage = JiwaCustomerPortal_FluentUI.Services.StaffLoginWhitelist.DenialMessage;
+            return;
+        }
+
+        if (!SignInAsStaffMember)
+        {
+            if (hasMultipleUserIdentitiesWithEmailAddress && selectedContact == null)
+            {
+                errorMessage = "You must select which user identity you are authenticating with.";
+                return;
+            }
+        }
+
+        ServiceStack.Authenticate authRequest = new ServiceStack.Authenticate();
+
+        if (!SignInAsStaffMember)
+        {
+            if (!hasMultipleUserIdentitiesWithEmailAddress)
+            {
+                authRequest = new ServiceStack.Authenticate() { UserName = Input.Email, Password = Input.Password, provider = "debtorcontactnameemailaddresscredentials", RememberMe = Input.RememberMe };
+            }
+            else
+            {
+                authRequest = new ServiceStack.Authenticate() { UserName = selectedContact.RecID, Password = Input.Password, provider = "debtorcontactnameidcredentials", RememberMe = Input.RememberMe };
+            }
+        }
+        else
+        {
+            authRequest = new ServiceStack.Authenticate() { UserName = StaffInput.Username, Password = StaffInput.Password, provider = "credentials", RememberMe = Input.RememberMe };
+        }
+
+        ServiceStack.AuthenticateResponse? authResponse = null;
+
+        APIRequestInProgressCount++;
+
+        try
+        {
+            authResponse = await JiwaAPI.GetAsync(authRequest);
+        }
+        catch (ServiceStack.WebServiceException webServiceException)
+        {
+            if (webServiceException.ErrorCode == "BadLoginMultipleMatchesException")
+            {
+                // need to get user to tell us which debtor contact name identity they are signing in as, as multiple debtor contacts has the supplied email address.
+                DebtorContactNameMultipleAutoQuery.EmailAddress = Input.Email;
+                errorMessage = "Multiple users are registered with that email address. Select which user to authenticate with.";
+                statusMessageIntent = MessageBarIntent.Warning;
+                hasMultipleUserIdentitiesWithEmailAddress = true;
+                return;
+            }
+            else if (webServiceException.Message.Contains("Invalid salt"))
+            {
+                errorMessage = "The user identity associated with that email address does not appear to have a password set. You should use the forgot password function to reset it.";
+                return;
+            }
+            else
+            {
+                errorMessage = webServiceException.Message;
+                if (webServiceException.StatusCode == 401)
+                {
+                    if (!SignInAsStaffMember)
+                    {
+                        errorMessage += $"{System.Environment.NewLine}{System.Environment.NewLine}Unauthorized access. Please check your credentials, and ensure a valid licence has been assigned to the user configured for the service.";
+                    }
+                    else
+                    {
+                        errorMessage += $"{System.Environment.NewLine}{System.Environment.NewLine}Unauthorized access. Please check your credentials, and ensure a valid licence has been assigned to the user.";
+                    }
+                }
+                return;
+            }
+        }
+        catch (Exception ex)
+        {
+            hasMultipleUserIdentitiesWithEmailAddress = false;
+
+            if (ex.Message.StartsWith("No connection could be made because the target machine actively refused it."))
+            {
+                errorMessage = $"Could not reach the configured JiwaAPIURL of '{Config.JiwaAPIURL}' {ex.Message}.  Check the URL is correct in appsettings.json, and also verify that '{Config.JiwaAPIURL}' is able to accept requests from this machine.";
+                return;
+            }
+            else
+            {
+                errorMessage = ex.Message;
+                return;
+            }
+        }
+        finally
+        {
+            APIRequestInProgressCount--;
+        }
+
+        if (authResponse?.SessionId == null)
+        {
+            errorMessage = "Authentication failed.";
+            return;
+        }
+
+        APIRequestInProgressCount++;
+        try
+        {
+            JiwaFinancials.Jiwa.JiwaServiceModel.JiwaAuthUserSessionResponse jiwaAuthUserSession = await JiwaAPI.GetAsync(new JiwaFinancials.Jiwa.JiwaServiceModel.AuthCurrentSessionGETRequest(), jiwaAPISessionId: authResponse.SessionId);
+            JiwaFinancials.Jiwa.JiwaServiceModel.WebPortalUserSession webPortalUserSession = jiwaAuthUserSession.ConvertTo<JiwaFinancials.Jiwa.JiwaServiceModel.WebPortalUserSession>();
+
+            if (webPortalUserSession.AuthProvider == "credentials" && !StaffLoginAccess.IsAllowed)
+            {
+                Logger.LogWarning("Staff login denied for remote IP {RemoteIpAddress}.", StaffLoginAccess.RemoteIpAddress);
+                errorMessage = JiwaCustomerPortal_FluentUI.Services.StaffLoginWhitelist.DenialMessage;
+                return;
+            }
+
+            if (!SignInAsStaffMember)
+            {
+                JiwaFinancials.Jiwa.JiwaServiceModel.DebtorContactNameCustomerWebPortalRoleGETResponse debtorContactNameCustomerWebPortalRoleGETResponse = await JiwaAPI.GetAsync(new JiwaFinancials.Jiwa.JiwaServiceModel.DebtorContactNameCustomerWebPortalRoleGETRequest(), jiwaAPISessionId: authResponse.SessionId);
+
+                if (debtorContactNameCustomerWebPortalRoleGETResponse.Roles == null || (!debtorContactNameCustomerWebPortalRoleGETResponse.Roles.Contains("User") && !debtorContactNameCustomerWebPortalRoleGETResponse.Roles.Contains("Admin")))
+                {
+                    // no web portal role has been assigned to this debtor contact name; they are not allowed to sign in.
+                    throw new Exception("User does not have permission to sign in using the Customer Web Portal. Add the tag 'Customer Web Portal - User' or 'Customer Web Portal - Admin' to the debtor contact name");
+                }
+
+                webPortalUserSession.IsAdminRole = debtorContactNameCustomerWebPortalRoleGETResponse.Roles.Contains("Admin");
+            }
+
+            await ProtectedLocalStore.SetAsync("JiwaCustomerWebPortalAuthUserSession", webPortalUserSession);
+            WebPortalUserSessionStateContainer.SetWebPortalUserSession(webPortalUserSession);
+            selectedContact = null;
+            hasMultipleUserIdentitiesWithEmailAddress = false;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+            return;
+        }
+        finally
+        {
+            APIRequestInProgressCount--;
+        }
+
+        // We want to redirect to where this came from, if we were redirected to here from somewhere else
+        if (ReturnUrl != null)
+        {
+            NavigationManager.NavigateTo(ReturnUrl);
+        }
+        else
+        {
+            NavigationManager.NavigateTo("/");
+        }
+    }
+
+    public void ItemSelected(JiwaFinancials.Jiwa.JiwaServiceModel.Tables.v_Jiwa_DB_ContactNameMultiple item)
+    {
+        selectedContact = item;
+    }
+
+    public void APIException(Exception ex)
+    {
+        // just set the errorMessage property - the StatusMessage component will display it.
+        errorMessage = ex.Message;
+    }
+
+    private sealed class InputModel
+    {
+        [Required]
+        [EmailAddress]
+        public string Email { get; set; } = "";
+
+        [Required]
+        [DataType(DataType.Password)]
+        public string Password { get; set; } = "";
+
+        [Display(Name = "Remember me?")]
+        public bool RememberMe { get; set; }
+    }
+
+    private sealed class StaffInputModel
+    {
+        [Required]
+        public string Username { get; set; } = "";
+
+        [Required]
+        [DataType(DataType.Password)]
+        public string Password { get; set; } = "";
+
+        [Display(Name = "Remember me?")]
+        public bool RememberMe { get; set; }
+    }
+}
+

@@ -1,0 +1,19 @@
+@if (!string.IsNullOrEmpty(Message))
+{
+    <FluentMessageBar Intent="@((Intent) == null ? MessageBarIntent.Error : Intent)" AllowDismiss="false">
+        @Message
+    </FluentMessageBar>
+}
+
+@code {
+
+    [Parameter]
+    public string? Message { get; set; }
+
+    [Parameter]
+    public MessageBarIntent? Intent { get; set; }
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;    
+
+}

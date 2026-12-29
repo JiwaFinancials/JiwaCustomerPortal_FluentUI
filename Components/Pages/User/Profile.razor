@@ -1,0 +1,107 @@
+@page "/User/Profile"
+@using System.ComponentModel.DataAnnotations
+
+@inject ILogger<Profile> Logger
+@inject NavigationManager NavigationManager
+
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
+@inject ProtectedLocalStorage ProtectedLocalStore
+@inject WebPortalUserSessionStateContainer WebPortalUserSessionStateContainer
+
+<PageTitle>Profile</PageTitle>
+
+<div class="row">
+    <div class="col-md-6">
+        @if (@WebPortalUserSessionStateContainer.WebPortalUserSession != null)
+        {
+            if (@WebPortalUserSessionStateContainer.WebPortalUserSession.AuthProvider != "credentials")
+            {
+                <FluentStack Orientation="Orientation.Vertical"
+                             Class="container">
+                    <FluentTextInput Label="Organisation"                                 
+                                     Value="@WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorName"
+                                     Width="500px" 
+                                     ReadOnly=true/>
+                    <FluentTextInput Label="Title"
+                                     Value="@WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorContactNameTitle"
+                                     Width="50px"
+                                     ReadOnly=true />
+                    <FluentTextInput Label="First Name"
+                                     Value="@WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorContactNameFirstName"
+                                     Width="200px"
+                                     ReadOnly=true />
+                    <FluentTextInput Label="Surname"
+                                     Value="@WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorContactNameSurname"
+                                     Width="200px"
+                                     ReadOnly=true />
+                    <FluentTextInput Label="Email"
+                                     Value="@WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorContactNameEmailAddress"
+                                     Width="400px"
+                                     ReadOnly=true />
+                </FluentStack>
+            }
+            else
+            {
+                <FluentStack Orientation="Orientation.Vertical"
+                             Class="container">
+                    <FluentTextInput Label="Username"
+                                     Value="@WebPortalUserSessionStateContainer.WebPortalUserSession.JiwaStaffUsername"
+                                     Width="200px"
+                                     ReadOnly=true />
+                    <FluentTextInput Label="Email"
+                                     Value="@WebPortalUserSessionStateContainer.WebPortalUserSession.JiwaStaffEmailAddress"
+                                     Width="200px"
+                                     ReadOnly=true />                    
+                </FluentStack>
+            }
+
+            <p></p>
+
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="10px">
+                <FluentButton Type="ButtonType.Button" Appearance="ButtonAppearance.Primary" Style="width: 150px;" @onclick="ChangePassword">Change Password</FluentButton>
+                <FluentButton Type="ButtonType.Button" Appearance="ButtonAppearance.Primary" Style="width: 150px;" @onclick="SignOut">Sign Out</FluentButton>
+            </FluentStack>
+        }
+    </div>
+</div>
+
+<StatusMessage Message="@statusMessage" />
+
+@code {
+    private string? statusMessage;
+    
+    protected async override Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        
+        if (WebPortalUserSessionStateContainer.ProtectedLocalStore == null)
+        {
+            try
+            {
+                await WebPortalUserSessionStateContainer.SetProtectedLocalStore(ProtectedLocalStore);
+            }
+            catch (Exception ex)
+            {
+                statusMessage = ex.Message;
+                return;
+            }
+        }
+
+        if (WebPortalUserSessionStateContainer.WebPortalUserSession == null)
+        {
+            // not authenticated
+            NavigationManager.NavigateTo($"User/SignIn?returnUrl={NavigationManager.Uri}");
+            return;
+        }
+    }      
+
+    private void ChangePassword()
+    {
+        NavigationManager.NavigateTo($"User/ChangePassword");
+    }
+
+    private void SignOut()
+    {
+        NavigationManager.NavigateTo($"User/SignOut");
+    }
+}

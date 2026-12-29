@@ -1,0 +1,32 @@
+﻿@inject WebPortalUserSessionStateContainer WebPortalUserSessionStateContainer
+
+<FluentNav Id="main-menu" Width="260px">
+    <FluentNavItem Href="/" Match="NavLinkMatch.All" IconRest="@(new Icons.Regular.Size20.Home())" IconActive="@(new Icons.Filled.Size20.Home())">Home</FluentNavItem>
+    
+    @if (WebPortalUserSessionStateContainer.WebPortalUserSession is null)
+    {
+        <FluentNavItem Href="User/SignIn" IconRest="@(new Icons.Regular.Size20.PersonAvailable())" IconActive="@(new Icons.Filled.Size20.PersonAvailable())">Sign In</FluentNavItem>
+    }
+    else
+    {
+        <FluentNavItem Href="User/SignOut" IconRest="@(new Icons.Regular.Size20.SignOut())" IconActive="@(new Icons.Filled.Size20.SignOut())">Sign Out</FluentNavItem>
+        <FluentNavItem Href="User/Profile" IconRest="@(new Icons.Regular.Size20.PersonInfo())" IconActive="@(new Icons.Filled.Size20.PersonInfo())">Profile</FluentNavItem>
+        <FluentNavItem Href="Account" IconRest="@(new Icons.Regular.Size20.PersonAccounts())" IconActive="@(new Icons.Filled.Size20.PersonAccounts())">Account</FluentNavItem>
+    }
+
+        <FluentNavItem Href="counter" IconRest="@(new Icons.Regular.Size20.NumberSymbolSquare())" IconActive="@(new Icons.Filled.Size20.NumberSymbolSquare())">Counter</FluentNavItem>
+        <FluentNavItem Href="weather" IconRest="@(new Icons.Regular.Size20.WeatherPartlyCloudyDay())" IconActive="@(new Icons.Filled.Size20.WeatherPartlyCloudyDay())">Weather</FluentNavItem>
+</FluentNav>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();        
+        WebPortalUserSessionStateContainer.OnChange += StateChange;
+    }
+
+    public void StateChange()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+}
