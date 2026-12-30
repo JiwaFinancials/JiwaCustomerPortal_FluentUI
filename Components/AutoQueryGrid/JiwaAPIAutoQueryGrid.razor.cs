@@ -1,14 +1,16 @@
-using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
+using JiwaCustomerPortal_FluentUI.Components.Pages.Account;
 using Microsoft.AspNetCore.Components;
-using ServiceStack;
-using System.IO;
+using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
+using Microsoft.FluentUI.AspNetCore.Components;
 using Microsoft.JSInterop;
-using System.Diagnostics;
-using System.Text.RegularExpressions;
-using static System.Net.WebRequestMethods;
+using ServiceStack;
 using ServiceStack.DataAnnotations;
+using System.Diagnostics;
+using System.IO;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using System.Threading;
+using static System.Net.WebRequestMethods;
 
 namespace JiwaCustomerPortal_FluentUI.Components.AutoQueryGrid
 {
@@ -66,9 +68,7 @@ namespace JiwaCustomerPortal_FluentUI.Components.AutoQueryGrid
         public bool APIRequestInProgress => APIRequestInProgressCount > 0;
         
         [Inject] public IJSRuntime JS { get; set; }
-        ElementReference? refResults;
-
-        JiwaAutoQueryColumn<Model> ShowFilterDialogColumn { get; set; }
+        ElementReference? refResults;        
 
         private System.Reflection.PropertyInfo[] ModelProperties;
         private System.Reflection.PropertyInfo[] QueryModelProperties;
@@ -551,24 +551,33 @@ namespace JiwaCustomerPortal_FluentUI.Components.AutoQueryGrid
         }
         #endregion
 
-        public Task OnColumnHeaderClick(JiwaAutoQueryColumn<Model> column)
+        public async Task OnColumnHeaderClick(JiwaAutoQueryColumn<Model> column)
         {
-            ShowFilterDialogColumn = column;        
-            return Task.CompletedTask;
-        }
+            JiwaAutoQueryColumn<Model> columnToFilter = new JiwaAutoQueryColumn<Model>(column.Id);
+            columnToFilter.Caption = column.Caption;
+            columnToFilter.ColumnDataType = column.ColumnDataType;            
+            columnToFilter.SortOrder = column.SortOrder;            
+            columnToFilter.FilterOperators = column.FilterOperators;
+            columnToFilter.Filters = new List<JiwaAutoQueryColumnFilter>(column.Filters); // copy of the filters
 
-        public async void FilterClosed(bool resultOK)
-        {
-            if (resultOK)
+            var result = await DialogService.ShowDialogAsync<AutoQueryGridFilterColumnDialog<Model>>(options =>
             {
+                // Options
+                options.Modal = true;
+                options.Header.CloseAction.Visible = true;
+                options.Parameters.Add(nameof(AutoQueryGridFilterColumnDialog<Model>.Column), columnToFilter);                
+            });
+
+            if (result.Cancelled == false)
+            {
+                column.SortOrder = columnToFilter.SortOrder;
+                column.Filters = new List<JiwaAutoQueryColumnFilter>(columnToFilter.Filters);
                 // Need to reset the skip when filters change, because we have a new record set so current record pointers are invalid otherwise pagination doesn't work right
                 AutoQuery.Skip = 0;
                 await ExecuteAutoQuery();
-            }
-
-            ShowFilterDialogColumn = null;
-            await InvokeAsync(StateHasChanged);
-        }        
+                //await InvokeAsync(StateHasChanged);
+            }            
+        }     
        
         public async void OnSelectItem(Model item)
         {

@@ -1,0 +1,157 @@
+﻿﻿@using Microsoft.AspNetCore.Components.Forms
+@using JiwaCustomerPortal_FluentUI.Components
+@inherits FluentDialogInstance
+@typeparam Model
+
+<FluentDialogBody>
+    <FluentStack Orientation="Orientation.Vertical" Class="container">
+        <FluentCard Appearance="@CardAppearance.Filled">
+            <h5>Sort</h5>
+            <FluentSpacer Width="10px"></FluentSpacer>
+            <FluentStack Orientation="Orientation.Horizontal" Class="container">
+                <FluentButton IconEnd="@(new Icons.Regular.Size20.TextSortAscendingEn())" Appearance="@SortButtonAppearance(JiwaAutoQueryColumn<Model>.SortOrders.Ascending, Column.SortOrder)" title="Sort Ascending" OnClick="_ => Sort(JiwaAutoQueryColumn<Model>.SortOrders.Ascending)">                    
+                    <span>ASC</span>
+                </FluentButton>
+
+                <FluentButton IconEnd="@(new Icons.Regular.Size20.TextSortDescendingEn())" Appearance="@SortButtonAppearance(JiwaAutoQueryColumn<Model>.SortOrders.Descending, Column.SortOrder)" title="Sort Descending" OnClick="_ => Sort(JiwaAutoQueryColumn<Model>.SortOrders.Descending)">                    
+                    <span>DESC</span>
+                </FluentButton>
+            </FluentStack>
+        </FluentCard>
+
+        <FluentSpacer Orientation="Orientation.Vertical" Height="10px" />
+
+        <FluentCard Appearance="@CardAppearance.Filled">
+            <h5>Filters</h5>
+            
+            <FluentStack Orientation="Orientation.Vertical" Class="container">
+
+                @foreach (JiwaAutoQueryColumnFilter columnFilter in Column.Filters)
+                {
+                    <FluentBadge @key="@columnFilter" Content="@($"{columnFilter.FilterOperator.DisplayValue} {columnFilter.FilterValue}")" Size=BadgeSize.ExtraLarge>
+                        @* Keep the button above the badge's border overlay so it receives clicks. *@
+                        <FluentButton IconEnd="@(new Icons.Regular.Size20.DismissCircle())" 
+                                      OnClick="_ => RemoveFilter(columnFilter)"
+                                      Appearance="ButtonAppearance.Transparent"
+                                      Size="ButtonSize.Small"
+                                      IconOnly="true"
+                                      Title="@($"Remove filter {columnFilter.FilterOperator.DisplayValue} {columnFilter.FilterValue}")"
+                                      Style="position: relative; z-index: 1; margin-inline-start: 4px; width: 20px; min-width: 20px; height: 20px; padding: 0; color: inherit;">
+                        </FluentButton>
+                    </FluentBadge>
+                }   
+                
+                <FluentSpacer Orientation="Orientation.Vertical" Height="10px" />
+
+                <FluentCard Appearance="@CardAppearance.Filled">                    
+                    <FluentStack Orientation="Orientation.Horizontal" Class="container">
+                        <FluentSelect Label="Add a filter:"
+                                      Placeholder="Operator"
+                                      Appearance="@ListAppearance.Outline"
+                                      Items="@Column.FilterOperators"
+                                      OptionText="@(filterOperator => $"{filterOperator?.DisplayValue}")"
+                                      OptionValueToString="@(filter => filter?.DisplayValue)"
+                                      @bind-Value="@NewFilter.FilterOperator" />
+
+                        <FluentTextInput Label="Value:" @bind-Value="@NewFilter.FilterValue" Style="max-width: 100%;" />                        
+                    </FluentStack>
+                    <FluentButton IconEnd="@(new Icons.Regular.Size20.AddCircle())" OnClick="_ => AddFilter()" Appearance="ButtonAppearance.Primary">
+                        Add Filter                        
+                    </FluentButton>
+                </FluentCard>
+            </FluentStack>
+
+        </FluentCard>
+    </FluentStack>
+</FluentDialogBody>
+
+@code {
+    [Parameter]
+    public string Text { get; set; }
+
+    [Parameter]
+    public JiwaAutoQueryColumn<Model> Column { get; set; }
+
+    public string Title
+    {
+        get
+        {
+            return $"Sort and Filter Options for Column {Column.Caption}";
+        }
+    }
+
+    public JiwaAutoQueryColumnFilter NewFilter = new JiwaAutoQueryColumnFilter();
+
+    // Initialize the dialog
+    protected override void OnInitializeDialog(DialogOptionsHeader header, DialogOptionsFooter footer)
+    {
+        header.Title = $"{Title}";
+        footer.SecondaryAction.Visible = true;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        NewFilter.FilterOperator = Column.FilterOperators.FirstOrDefault();
+    }
+
+    // Handle the action click
+    protected override async Task OnActionClickedAsync(bool primary)
+    {
+        if (primary)
+        {
+            await DialogInstance.CloseAsync("Yes");
+        }
+        else
+        {
+            await DialogInstance.CancelAsync();
+        }
+    }
+
+    async Task Sort(JiwaAutoQueryColumn<Model>.SortOrders sortOrder)
+    {
+        if (Column.SortOrder == sortOrder)
+        {
+            // if the column was already in the order selected, then we remove the sort altogether
+            Column.SortOrder = null;
+        }
+        else
+        {
+            Column.SortOrder = sortOrder;
+        }
+    }
+
+    private ButtonAppearance SortButtonAppearance(JiwaAutoQueryColumn<Model>.SortOrders sortButton, JiwaAutoQueryColumn<Model>.SortOrders? sortOrder)
+    {
+        if (sortOrder == null)
+        {
+            return ButtonAppearance.Default;
+        }
+
+        if (sortOrder == sortButton)
+        {
+            return ButtonAppearance.Primary;
+        }
+        else
+        {
+            return ButtonAppearance.Default;
+        }
+    }
+
+
+    public void AddFilter()
+    {
+        // need to create a new filter and copy the contents to that and add THAT filter, otherwise what happens is up with all filters being the same value.
+        if (NewFilter.FilterValue != null)
+        {
+            JiwaAutoQueryColumnFilter filterToAdd = new JiwaAutoQueryColumnFilter() { FilterOperator = NewFilter.FilterOperator, FilterValue = NewFilter.FilterValue };
+            Column.Filters.Add(filterToAdd);
+        }
+    }
+
+    public void RemoveFilter(JiwaAutoQueryColumnFilter columnFilter)
+    {
+        Column.Filters.Remove(columnFilter);
+    }
+}

@@ -15,16 +15,11 @@
 @inject ProtectedLocalStorage ProtectedLocalStore
 @inject NavigationManager NavigationManager
 @inject BrowserService BrowserService
+@inject IDialogService DialogService
 
 @if (APIRequestInProgress)
 {
     <Throbber></Throbber>
-}
-
-@if (ShowFilterDialogColumn != null)
-{
-    
-    <AutoQueryGridFilterColumn Model="Model" Column="ShowFilterDialogColumn" OnClose="@FilterClosed" />
 }
 
 @if (ShowPageNavigationHeader)
