@@ -55,9 +55,18 @@
 </FluentDialogBody>
 
 @code {
+    public enum DialogModes
+    {
+        Create,
+        Edit
+    }
+
     // A class is updatable, simple types are not
     [Parameter]
     public JiwaFinancials.Jiwa.JiwaServiceModel.Debtors.DebtorContactName ContactName { get; set; } = new();
+
+    [Parameter]
+    public DialogModes DialogMode { get; set; } = CreateEditContactDialog.DialogModes.Edit;
 
     private List<JiwaFinancials.Jiwa.JiwaServiceModel.Tags.Tag> Tags { get; set; } = new List<JiwaFinancials.Jiwa.JiwaServiceModel.Tags.Tag>();
     private string? statusMessage;
@@ -67,7 +76,7 @@
     // Initialize the dialog
     protected override void OnInitializeDialog(DialogOptionsHeader header, DialogOptionsFooter footer)
     {
-        header.Title = $"Create / Edit Contact Name";
+        header.Title = $"{(DialogMode == DialogModes.Create ? "Create" : "Edit")} Contact Name";
         footer.SecondaryAction.Visible = true;        
     }
 

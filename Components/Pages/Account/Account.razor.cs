@@ -5,6 +5,7 @@ using JiwaCustomerPortal_FluentUI.Components.Grid.CustomField;
 using JiwaFinancials.Jiwa.JiwaServiceModel;
 using JiwaFinancials.Jiwa.JiwaServiceModel.SalesOrders;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Routing;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.WebUtilities;
@@ -24,6 +25,35 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.Account
         // calls - so we use a counter instead, and increment or decrement that - and we look at the APIRequestInProgressCount to determine if a request is currently in progress or not.
         private int APIRequestInProgressCount = 0;
         public bool APIRequestInProgress => APIRequestInProgressCount > 0;
+
+        private string? _errorStatusMessage;
+        private string? ErrorStatusMessage
+        {
+            get
+            {
+                return _errorStatusMessage;
+            }
+            set
+            {
+                _errorStatusMessage = value;
+                _statusMessage = null;
+            }
+        }
+
+        private string? _statusMessage;
+        private string? StatusMessage
+        {
+            get
+            {
+                return _statusMessage;
+            }
+            set
+            {
+                _statusMessage = value;
+                _errorStatusMessage = null;
+            }
+        }
+
         private string? statusMessage;
         private bool IsAdminRole => WebPortalUserSessionStateContainer?.WebPortalUserSession?.IsAdminRole == true;
         private JiwaFinancials.Jiwa.JiwaServiceModel.Debtors.Debtor _Debtor;
@@ -58,9 +88,7 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.Account
         private JiwaFinancials.Jiwa.JiwaServiceModel.Tables.v_Jiwa_Debtor_Transactions_ListQuery DebtorsTransactionsAutoQuery { get; set; }
         private JiwaFinancials.Jiwa.JiwaServiceModel.Tables.v_Jiwa_SalesOrder_ListQuery SalesOrdersAutoQuery { get; set;  }
         private JiwaFinancials.Jiwa.JiwaServiceModel.Tables.v_Jiwa_SalesQuote_ListQuery SalesQuotesAutoQuery { get; set; }
-        private List<JiwaFinancials.Jiwa.JiwaServiceModel.Debtors.DebtorBackOrder> BackOrders { get; set; }
-
-        private JiwaFinancials.Jiwa.JiwaServiceModel.Debtors.DebtorContactName ContactNameToDelete { get; set; }
+        private List<JiwaFinancials.Jiwa.JiwaServiceModel.Debtors.DebtorBackOrder> BackOrders { get; set; }        
 
         private string Period1Label { get; set; } = "Period 1";
         private string Period2Label { get; set; } = "Period 2";
@@ -79,7 +107,7 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.Account
                 }
                 catch (Exception ex)
                 {
-                    statusMessage = ex.Message;
+                    ErrorStatusMessage = ex.Message;
                     return;
                 }
             }
@@ -325,10 +353,11 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.Account
                 {
                     builder.OpenElement(0, "img");
                     builder.AddAttribute(1, "src", $"data:image/png;base64,{Convert.ToBase64String(Config.Currencies[balance.CurrencyID].Picture)}");
-                    builder.AddAttribute(2, "width", "30");
-                    builder.AddAttribute(3, "height", "20");
+                    builder.AddAttribute(2, "style", "vertical-align: middle;");                    
+                    builder.AddAttribute(3, "width", "30");
+                    builder.AddAttribute(4, "height", "20");
                     builder.CloseElement();
-                    builder.AddContent(4, $" {balance.CurrencyShortName}");
+                    builder.AddContent(5, $" {balance.CurrencyShortName}");
                 };
 
                 Components.Grid.CellType.DecimalCellType currencyCellType = new Components.Grid.CellType.DecimalCellType();
@@ -367,8 +396,7 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.Account
             BackOrdersGridCells.Columns.Add(new Column("CustomerOrderNo", new Components.Grid.CellType.TextCellType(), "Order No.") { Width = 20 });
             BackOrdersGridCells.Columns.Add(new Column("Date", dateCellType, "Date") { Width = 20 });
             BackOrdersGridCells.Columns.Add(new Column("Quantity", new Components.Grid.CellType.DecimalCellType(), "Quantity") { Width = 20 });
-            BackOrdersGridCells.Columns.Add(new Column("ExpectedDeliveryDate", dateCellType, "ETA") { Width = 20 });
-            BackOrdersGridCells.Columns.Add(new Column("Open", new Components.Grid.CellType.ButtonCellType() { ButtonType = Components.Grid.CellType.ButtonCellType.ButtonTypes.Lookup }, "") { Width = 10 });
+            BackOrdersGridCells.Columns.Add(new Column("ExpectedDeliveryDate", dateCellType, "ETA") { Width = 20 });            
             return Task.CompletedTask;
         }
 
@@ -386,7 +414,16 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.Account
                 JiwaFinancials.Jiwa.JiwaServiceModel.Debtors.DebtorBackOrder backorder = BackOrders[row];
                 BackOrdersGridCells["PartNo", row].Value = backorder.PartNo;
                 BackOrdersGridCells["Description", row].Value = backorder.Description;
-                BackOrdersGridCells["InvoiceNo", row].Value = backorder.InvoiceNo;
+
+                //markup = $"<td><a href='SalesOrder/{item.InvoiceID.Trim()}?SnapshotNo={item.HistoryNo}'>{System.Net.WebUtility.HtmlEncode(item.InvoiceNoDashHistoryNo)}</a></td>";
+                BackOrdersGridCells["InvoiceNo", row].CustomRenderFragment = async builder =>
+                {
+                    builder.OpenElement(0, "a");
+                    builder.AddAttribute(1, "href", $"SalesOrder/{backorder.InvoiceID.Trim()}");
+                    builder.AddContent(2, System.Net.WebUtility.HtmlEncode(backorder.InvoiceNo));
+                    builder.CloseElement();
+                };
+                
                 BackOrdersGridCells["CustomerOrderNo", row].Value = backorder.CustomerOrderNo;
                 BackOrdersGridCells["Date", row].Value = backorder.Date;
 
@@ -398,20 +435,11 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.Account
                 BackOrdersGridCells["Quantity", row].CellType = quantityCellType;
                 BackOrdersGridCells["Quantity", row].Value = backorder.Quantity;
 
-                BackOrdersGridCells["ExpectedDeliveryDate", row].Value = backorder.ExpectedDeliveryDate;
-                BackOrdersGridCells["Open", row].IsEditable = true;
+                BackOrdersGridCells["ExpectedDeliveryDate", row].Value = backorder.ExpectedDeliveryDate;                
             }
 
             return Task.CompletedTask;
-        }
-
-        private async Task BackOrdersGrid_CellButtonClicked(Cell cell)
-        {
-            if (BackOrders != null && cell.Row >= 0 && cell.Row < BackOrders.Count)
-            {
-                await OpenUrlInNewTab($"SalesOrder/{BackOrders[cell.Row].InvoiceID}");
-            }
-        }
+        }        
 
         private async Task ReadBackOrders()
         {        
@@ -460,12 +488,12 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.Account
                 }
                 else
                 {
-                    statusMessage = webServiceException.ErrorMessage;
+                    ErrorStatusMessage = webServiceException.ErrorMessage;
                 }
             }
             else
             {
-                statusMessage = ex.Message;
+                ErrorStatusMessage = ex.Message;
             }
         }
         
@@ -537,8 +565,8 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.Account
                     }
                     break;
 
-                case "CurrencyShortName":
-                    markup = $"<td><img src='data:image/png;base64,{Convert.ToBase64String(Config.Currencies[item.CurrencyID].Picture)}' width='30' height='20'> {System.Net.WebUtility.HtmlEncode(item.CurrencyShortName)}</td>";
+                case "CurrencyShortName":                    
+                    markup = $"<td><img src='data:image/png;base64,{Convert.ToBase64String(Config.Currencies[item.CurrencyID].Picture)}' width='30' height='20' style='vertical-align: middle;'> {System.Net.WebUtility.HtmlEncode(item.CurrencyShortName)}</td>";
                     break;
 
                 case "DebitAmountIncTax":
@@ -735,7 +763,7 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.Account
                     }
                     break;
                 case "CurrencyShortName":
-                    markup = $"<td><img src='data:image/png;base64,{Convert.ToBase64String(Config.Currencies[item.CurrencyID].Picture)}' width='30' height='20'> {System.Net.WebUtility.HtmlEncode(item.CurrencyShortName)}</td>";
+                    markup = $"<td><img src='data:image/png;base64,{Convert.ToBase64String(Config.Currencies[item.CurrencyID].Picture)}' width='30' height='20' style='vertical-align: middle;'> {System.Net.WebUtility.HtmlEncode(item.CurrencyShortName)}</td>";
                     break;
             }
 
@@ -767,7 +795,7 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.Account
                     markup = $"<td style='text-align: end;'>{Config.FormattedCurrency(item.FXInvoiceTotalIncTax, item.CurrencyID)}</td>";
                     break;
                 case "CurrencyShortName":
-                    markup = $"<td><img src='data:image/png;base64,{Convert.ToBase64String(Config.Currencies[item.CurrencyID].Picture)}' width='30' height='20'> {System.Net.WebUtility.HtmlEncode(item.CurrencyShortName)}</td>";
+                    markup = $"<td><img src='data:image/png;base64,{Convert.ToBase64String(Config.Currencies[item.CurrencyID].Picture)}' width='30' height='20' style='vertical-align: middle;'> {System.Net.WebUtility.HtmlEncode(item.CurrencyShortName)}</td>";
                     break;
                 case "Status":
                     BadgeColor badgeColor;
@@ -837,6 +865,7 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.Account
                 // Options
                 options.Modal = true;
                 options.Header.CloseAction.Visible = true;
+                options.Parameters.Add(nameof(CreateEditContactDialog.DialogMode), CreateEditContactDialog.DialogModes.Create);
                 options.Parameters.Add(nameof(CreateEditContactDialog.ContactName), contactNameToCreate);
             });
 
@@ -858,7 +887,13 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.Account
                 debtorContactNamesGETManyRequest.DebtorID = Debtor.DebtorID;
                 Debtor.ContactNames = await SendToAPI<List<JiwaFinancials.Jiwa.JiwaServiceModel.Debtors.DebtorContactName>>(debtorContactNamesGETManyRequest);
                 await DisplayContacts();
-                statusMessage = $"Contact {contactNameToCreate.DisplayName()}, {contactNameToCreate.EmailAddress} has been created.";
+                StatusMessage = $"Contact {contactNameToCreate.DisplayName()}, {contactNameToCreate.EmailAddress} has been created.";                
+            }
+            else
+            {
+                // clear any previously set status messages when the user cancels the create
+                ErrorStatusMessage = null;
+
             }
         }
         
@@ -880,6 +915,7 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.Account
                 contactNameToEdit.EmailAddress = ContactName.EmailAddress;
                 contactNameToEdit.TagMemberships = ContactName.TagMemberships.ToList();
 
+                options.Parameters.Add(nameof(CreateEditContactDialog.DialogMode), CreateEditContactDialog.DialogModes.Edit);
                 options.Parameters.Add(nameof(CreateEditContactDialog.ContactName), contactNameToEdit);
 
             });
@@ -909,45 +945,42 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.Account
                 JiwaFinancials.Jiwa.JiwaServiceModel.DebtorContactNamesGETManyRequest debtorContactNamesGETManyRequest = new JiwaFinancials.Jiwa.JiwaServiceModel.DebtorContactNamesGETManyRequest();
                 debtorContactNamesGETManyRequest.DebtorID = Debtor.DebtorID;
                 Debtor.ContactNames = await SendToAPI<List<JiwaFinancials.Jiwa.JiwaServiceModel.Debtors.DebtorContactName>>(debtorContactNamesGETManyRequest);
-                await DisplayContacts();
-                // TODO: Make this not display as an error
-                statusMessage = $"Contact {ContactName.DisplayName()}, {ContactName.EmailAddress} has been updated.";
-                // TODO: Check if we need to call StateHasChanged here - the contacts display ok, but what about the status message?
-                //await InvokeAsync(StateHasChanged);
+                await DisplayContacts();                
+                StatusMessage = $"Contact {ContactName.DisplayName()}, {ContactName.EmailAddress} has been updated.";                
             }
             else
             {
-                // clear any previously set status message when the user cancels the edit
-                statusMessage = null;
+                // clear any previously set status messages when the user cancels the edit
+                ErrorStatusMessage = null;                
             }
         }
-        
-        public Task DeleteContactName(JiwaFinancials.Jiwa.JiwaServiceModel.Debtors.DebtorContactName ContactName)
-        {
-            // This will trigger the are you sure? dialog
-            ContactNameToDelete = ContactName;
-        
-            return Task.CompletedTask;
-        }
 
-        // TODO: Refactor delete to use a dialog service, similar to edit and create
-        public async void DeleteContactConfirmationDialogClosed(bool resultOK)
+        public async Task DeleteContactName(JiwaFinancials.Jiwa.JiwaServiceModel.Debtors.DebtorContactName ContactName)
         {
-            if (resultOK)
+            var result = await DialogService.ShowDialogAsync<OKCancelDialog>(options =>
             {
-                if (ContactNameToDelete.ContactNameID == WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorContactNameID)
+                // Options
+                options.Modal = true;
+                options.Header.CloseAction.Visible = true;
+
+                options.Parameters.Add(nameof(OKCancelDialog.Title), "Delete Contact?");
+                options.Parameters.Add(nameof(OKCancelDialog.Text), $"Delete contact {ContactName.DisplayName()}, {ContactName.EmailAddress} ?");
+
+            });
+
+            if (result.Cancelled == false)
+            {
+                if (ContactName.ContactNameID == WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorContactNameID)
                 {
-                    statusMessage = "We'd rather you didn't delete yourself.";
-                    ContactNameToDelete = null;
+                    ErrorStatusMessage = "We'd rather you didn't delete yourself.";
                     return;
                 }
-        
+
                 JiwaFinancials.Jiwa.JiwaServiceModel.DebtorContactNameDELETERequest debtorContactNameDELETERequest = new JiwaFinancials.Jiwa.JiwaServiceModel.DebtorContactNameDELETERequest();
                 debtorContactNameDELETERequest.DebtorID = Debtor.DebtorID;
-                debtorContactNameDELETERequest.ContactNameID = ContactNameToDelete.ContactNameID;
-                    
-                string deletedMessage = $"Contact {ContactNameToDelete.DisplayName()}, {ContactNameToDelete.EmailAddress} has been deleted.";
-                ContactNameToDelete = null;
+                debtorContactNameDELETERequest.ContactNameID = ContactName.ContactNameID;
+
+                string deletedMessage = $"Contact {ContactName.DisplayName()}, {ContactName.EmailAddress} has been deleted.";
 
                 await DeleteFromAPI(debtorContactNameDELETERequest);
 
@@ -956,17 +989,15 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.Account
                 debtorContactNamesGETManyRequest.DebtorID = Debtor.DebtorID;
                 Debtor.ContactNames = await SendToAPI<List<JiwaFinancials.Jiwa.JiwaServiceModel.Debtors.DebtorContactName>>(debtorContactNamesGETManyRequest);
                 await DisplayContacts();
-                statusMessage = deletedMessage;
-                await InvokeAsync(StateHasChanged);
+                StatusMessage = deletedMessage;                                
             }
             else
             {
                 // clear any previously set status message when the user cancels the delete
-                statusMessage = null;
-                ContactNameToDelete = null;
-            }                           
+                ErrorStatusMessage = null;
+            }
         }
-        
+
         public short GetSnapshotNoFromInvoiceNoDashDocketNumHeaderHistoryNo(string InvoiceNoDashDocketNumHeaderHistoryNo)
         {
             short snapshotNo = 1;
@@ -1014,12 +1045,12 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.Account
                 }
                 else
                 {
-                    statusMessage = webServiceException.ErrorMessage;
+                    ErrorStatusMessage = webServiceException.ErrorMessage;
                 }
             }
             catch (Exception ex)
             {
-                statusMessage = ex.Message;
+                ErrorStatusMessage = ex.Message;
             }
             finally
             {
@@ -1044,12 +1075,12 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.Account
                 }
                 else
                 {
-                    statusMessage = webServiceException.ErrorMessage;
+                    ErrorStatusMessage = webServiceException.ErrorMessage;
                 }
             }
             catch (Exception ex)
             {
-                statusMessage = ex.Message;
+                ErrorStatusMessage = ex.Message;
             }
             finally
             {
