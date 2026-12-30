@@ -148,9 +148,6 @@
             NavigationManager.NavigateTo($"User/SignIn?returnUrl={NavigationManager.Uri}");
             return;
         }
-
-        // PluginExceptionQuery = new JiwaFinancials.Jiwa.JiwaServiceModel.Tables.PluginExceptionQuery();
-        // StartupLogEntryQuery = new JiwaFinancials.Jiwa.JiwaServiceModel.Tables.StartupLogEntryQuery();
     }
 
     public void NoAuthenticationToken()
@@ -197,16 +194,16 @@
                 content = @<td>@padding@item.Description</td>;
                 break;
             case "ElapsedMilliseconds":
-                content = @<td class="text-start">@padding@item.ElapsedMilliseconds</td>;
+                content = @<td style="text-align: start">@padding@item.ElapsedMilliseconds</td>;
                 break;
             case "Depth":
-                content = @<td class="text-start">@padding@item.Depth</td>;
+                content = @<td style="text-align: start">@padding@item.Depth</td>;
                 break;
             case "StartDateTime":
-                content = @<td class="text-end">@item.StartDateTime.ToString("HH:mm:ss.ffffff")</td>;
+                content = @<td style="text-align: end">@item.StartDateTime.ToString("HH:mm:ss.ffffff")</td>;
                 break;
             case "EndDateTime":
-                content = @<td class="text-end">@item.EndDateTime.ToString("HH:mm:ss.ffffff")</td>;
+                content = @<td style="text-align: end">@item.EndDateTime.ToString("HH:mm:ss.ffffff")</td>;
                 break;
         }
 

@@ -286,14 +286,14 @@
                 switch (dataType)
                 {
                     case Type _ when dataType == typeof(Decimal):
-                        dataCellRenderFragment =@<td style="text-align:  end";>@PropertyValue(item, columnId) </td>;
+                        dataCellRenderFragment =@<td style="text-align: end";>@PropertyValue(item, columnId) </td>;
                         break;
                     case Type _ when dataType == typeof(int):
-                        dataCellRenderFragment =@<td style="text-align:  end";>@PropertyValue(item, columnId) </td>;
+                        dataCellRenderFragment =@<td style="text-align: end";>@PropertyValue(item, columnId) </td>;
                         break;
                     case Type _ when dataType == typeof(DateTime):
                         DateTime dateValue = PropertyValue<DateTime>(item, columnId);
-                        dataCellRenderFragment =@<td style="text-align:  end";>@dateValue.Date.ToString(@BrowserService.DateFormat)</td>;
+                        dataCellRenderFragment =@<td style="text-align: end";>@dateValue.Date.ToString(@BrowserService.DateFormat)</td>;
                         break;
                     case Type _ when dataType == typeof(string):
                         dataCellRenderFragment = @<td style="text-align: start">@PropertyValue(item, columnId) </td>;

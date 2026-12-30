@@ -201,10 +201,10 @@
         switch (columnId)
         {
             case "AvailableStock":
-                content = @<td style="text-align:  end";>@Config.FormattedDecimals(item.AvailableStock, item.QuantityDecimalPlaces, true)</td>;
+                content = @<td style="text-align: end";>@Config.FormattedDecimals(item.AvailableStock, item.QuantityDecimalPlaces, true)</td>;
                 break;
             case "SellPrice":
-                content = @<td style="text-align:  end";>@Config.FormattedCurrency(item.SellPrice, Config.LocalCurrency.RecID)</td>;
+                content = @<td style="text-align: end";>@Config.FormattedCurrency(item.SellPrice, Config.LocalCurrency.RecID)</td>;
                 break;
         }
 
