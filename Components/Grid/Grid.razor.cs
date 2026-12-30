@@ -19,6 +19,8 @@ namespace JiwaCustomerPortal_FluentUI.Components.Grid
 
         [Parameter]
         public Func<Task> DisplayMethod { get; set; }
+        [Parameter]
+        public bool ShowSelectedCheckboxColumn { get; set; } = false;
 
         public async Task OnCellValueChanged(Cell cell, ChangeEventArgs e)
         {

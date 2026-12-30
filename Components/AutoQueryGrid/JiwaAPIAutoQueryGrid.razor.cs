@@ -46,6 +46,8 @@ namespace JiwaCustomerPortal_FluentUI.Components.AutoQueryGrid
         [Parameter]
         public bool AddSelectButtonColumn { get; set; } = false;
         [Parameter]
+        public bool ShowSelectedCheckboxColumn { get; set; } = false;
+        [Parameter]
         public EventCallback NoAuthenticationTokenCallbackMethod { get; set; }
         [Parameter]
         public EventCallback<Exception> APIExceptionCallbackMethod { get; set; }

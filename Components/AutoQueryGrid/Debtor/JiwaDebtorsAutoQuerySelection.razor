@@ -7,8 +7,7 @@
 @inject WebPortalUserSessionStateContainer WebPortalUserSessionStateContainer
 @inject BrowserService BrowserService
 
-<label for="SearchText" class="form-label">Search</label>
-<input type="text" class="form-control" id="SearchText" @bind="@SearchText" @oninput="@(async x => { await SearchTextChanged((string)x.Value); })" />
+<FluentTextInput id="SearchText" Size="@TextInputSize.Large" Label="Search" Placeholder="Search Text" @bind-Value="@SearchText" @oninput="@(async x => { await SearchTextChanged((string)x.Value); })" />
 
 <JiwaAPIAutoQueryGrid Name="CustomerList" 
                       @ref="CustomerListGrid" Model="JiwaFinancials.Jiwa.JiwaServiceModel.Tables.Or.v_Jiwa_Debtor_ListOR"
@@ -19,8 +18,8 @@
                       CompactNavigationButtons="@CompactNavigationButtons"
                       HiddenColumns=@(new List<String> {"DebtorID"})
                       CaptionMaps=@(new Dictionary<string, string> { ["AccountNo"] = "Account No." } )
-                      ItemSelectable="false"
-                      AddSelectButtonColumn="false"
+                      ItemSelectable="true"
+                      AddSelectButtonColumn="false"                      
                       ItemSelectedCallbackMethod="@ItemSelected"
                       InitialSelectedItemMethod="@InitialSelectedItemMethod"
                       NoAuthenticationTokenCallbackMethod="@NoAuthenticationToken"

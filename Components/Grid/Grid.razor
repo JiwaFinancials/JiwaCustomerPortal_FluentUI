@@ -1,4 +1,4 @@
-<table data-selectable id="@Name">
+<table data-selectable="@(ShowSelectedCheckboxColumn ? "" : "no-check")" id="@Name">
     <thead>
         <tr>
             @foreach (Column column in Cells.Columns.Where(x => x.IsVisible && !x.IsHidden).OrderBy(x => x.ColumnNo))

@@ -24,10 +24,10 @@
 
 @if (ShowPageNavigationHeader)
 {
-    <p class="small">Page @CurrentPageDisplayNumber() of @(PageCount() + 1), Showing Results @FirstRecordNumber() to @LastRecordNumber() of @RecordCount()</p>
+    <FluentText Block="true" Size="TextSize.Size100">Page @CurrentPageDisplayNumber() of @(PageCount() + 1), Showing Results @FirstRecordNumber() to @LastRecordNumber() of @RecordCount()</FluentText>    
 }
 
-<table data-selectable id="@Name">
+<table data-selectable="@(ShowSelectedCheckboxColumn ? "" : "no-check")" id="@Name">
     <thead>
         <tr>
             @foreach (JiwaAutoQueryColumn<Model> column in Columns.Where(x => !x.IsHidden).OrderBy(x => x.DisplayOrder))

@@ -1031,6 +1031,7 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.Account
         private async Task DeleteFromAPI(IReturnVoid requestDTO)
         {
             APIRequestInProgressCount++;
+            StatusMessage = null;
             try
             {
                 await JiwaAPI.DeleteAsync<ServiceStack.IReturnVoid>(requestDTO, WebPortalUserSessionStateContainer.WebPortalUserSession.Id, null);
@@ -1061,6 +1062,7 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.Account
         public async Task<TResponse> SendToAPI<TResponse>(IReturn<TResponse> requestDTO)
         {
             APIRequestInProgressCount++;
+            StatusMessage = null;
             try
             {
                 return await JiwaAPI.SendAsync(requestDTO, WebPortalUserSessionStateContainer.WebPortalUserSession.Id, null);

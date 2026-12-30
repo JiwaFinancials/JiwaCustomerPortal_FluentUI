@@ -14,37 +14,41 @@
         <FluentText Weight="TextWeight.Bold" Size="TextSize.Size600">Jiwa Customer Portal</FluentText>
         <FluentSpacer />
 
-        @if (WebPortalUserSessionStateContainer.WebPortalUserSession != null)
+        @{
+            var session = WebPortalUserSessionStateContainer.WebPortalUserSession;
+        }
+
+        @if (session != null)
         {
-            @if (@WebPortalUserSessionStateContainer.WebPortalUserSession.AuthProvider == "credentials")
+            @if (session.AuthProvider == "credentials")
             {
-                <FluentProfileMenu Title="@($"{WebPortalUserSessionStateContainer.WebPortalUserSession.JiwaStaffFirstname} {WebPortalUserSessionStateContainer.WebPortalUserSession.JiwaStaffSurname}")"
+                <FluentProfileMenu Title="@($"{session.JiwaStaffFirstname} {session.JiwaStaffSurname}")"
                                    StatusSize=BadgeSize.Medium
-                                   ImageInitials="@($"{WebPortalUserSessionStateContainer.WebPortalUserSession.JiwaStaffFirstname.FirstOrDefault()}{WebPortalUserSessionStateContainer.WebPortalUserSession.JiwaStaffSurname.FirstOrDefault()}")"
+                                   ImageInitials="@($"{session.JiwaStaffFirstname.FirstOrDefault()}{session.JiwaStaffSurname.FirstOrDefault()}")"
                                    ImageSize=AvatarSize.Size32>
 
                     <FluentProfilePopover HeaderLabel="@($"{Config.PhysicalWarehouseDescription} / {Config.LogicalWarehouseDescription}")"
                                           HeaderLinkLabel="Sign out"
                                           OnHeaderLinkClick="@(() => NavigationManager.NavigateTo("/User/SignOut"))"
-                                          ImageInitials="@($"{WebPortalUserSessionStateContainer.WebPortalUserSession.JiwaStaffFirstname.FirstOrDefault()}{WebPortalUserSessionStateContainer.WebPortalUserSession.JiwaStaffSurname.FirstOrDefault()}")"
-                                          FullName="@($"{WebPortalUserSessionStateContainer.WebPortalUserSession.JiwaStaffFirstname} {WebPortalUserSessionStateContainer.WebPortalUserSession.JiwaStaffSurname}")"
-                                          EMail="@WebPortalUserSessionStateContainer.WebPortalUserSession.JiwaStaffEmailAddress"
+                                          ImageInitials="@($"{session.JiwaStaffFirstname.FirstOrDefault()}{session.JiwaStaffSurname.FirstOrDefault()}")"
+                                          FullName="@($"{session.JiwaStaffFirstname} {session.JiwaStaffSurname}")"
+                                          EMail="@session.JiwaStaffEmailAddress"
                                           Width="330px" />
                 </FluentProfileMenu>
             }
             else
             {                
-                <FluentProfileMenu Title="@($"{WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorContactNameFirstName} {WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorContactNameSurname}")"
+                <FluentProfileMenu Title="@($"{session.DebtorContactNameFirstName} {session.DebtorContactNameSurname}")"
                                    StatusSize=BadgeSize.Medium
-                                   ImageInitials="@($"{WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorContactNameFirstName.FirstOrDefault()}{WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorContactNameSurname.FirstOrDefault()}")"
+                                   ImageInitials="@($"{session.DebtorContactNameFirstName.FirstOrDefault()}{session.DebtorContactNameSurname.FirstOrDefault()}")"
                                    ImageSize=AvatarSize.Size32>
 
-                    <FluentProfilePopover HeaderLabel="@WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorName"
+                    <FluentProfilePopover HeaderLabel="@session.DebtorName"
                                           HeaderLinkLabel="Sign out"
                                           OnHeaderLinkClick="@(() => NavigationManager.NavigateTo("/User/SignOut"))"
-                                          ImageInitials="@($"{WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorContactNameFirstName.FirstOrDefault()}{WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorContactNameSurname.FirstOrDefault()}")"
-                                          FullName="@($"{WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorContactNameFirstName} {WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorContactNameSurname}")"
-                                          EMail="@WebPortalUserSessionStateContainer.WebPortalUserSession.DebtorContactNameEmailAddress"
+                                          ImageInitials="@($"{session.DebtorContactNameFirstName.FirstOrDefault()}{session.DebtorContactNameSurname.FirstOrDefault()}")"
+                                          FullName="@($"{session.DebtorContactNameFirstName} {session.DebtorContactNameSurname}")"
+                                          EMail="@session.DebtorContactNameEmailAddress"
                                           Width="330px"/>
                 </FluentProfileMenu>
             }            
