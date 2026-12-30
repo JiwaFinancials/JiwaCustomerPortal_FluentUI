@@ -54,10 +54,12 @@
             <FluentAnchorButton Href="/User/SignIn" Appearance="ButtonAppearance.Primary">Sign In</FluentAnchorButton>
         }
 
-        <button class="theme-toggle" type="button" role="switch" aria-label="Dark mode" aria-checked="@(_isDarkMode ? "true" : "false")" @onclick="ToggleThemeAsync">
-            <span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"></span></span>
-            <span>Dark mode</span>
-        </button>
+        <span class="theme-toggle">
+            <span aria-hidden="true"><FluentIcon Value="@(new Icons.Regular.Size20.WeatherSunny())" /></span>
+            <FluentSwitch Value="@_isDarkMode" ValueChanged="ToggleThemeAsync" aria-label="Dark mode" CheckedMessage="" UncheckedMessage="" />
+            <span aria-hidden="true"><FluentIcon Value="@(new Icons.Regular.Size20.DarkTheme())" /></span>
+        </span>
+
     </FluentLayoutItem>
     <FluentLayoutItem Area="LayoutArea.Navigation">
         <NavMenu />
@@ -123,9 +125,12 @@
         StateHasChanged();
     }
 
-    private async Task ToggleThemeAsync()
+    private async Task ToggleThemeAsync(bool isDarkMode)
     {
-        await ThemeService.SwitchThemeAsync();
-        _isDarkMode = await ThemeService.IsDarkModeAsync();
+        if (isDarkMode != _isDarkMode)
+        {
+            await ThemeService.SwitchThemeAsync();
+            _isDarkMode = await ThemeService.IsDarkModeAsync();
+        }
     }
 }

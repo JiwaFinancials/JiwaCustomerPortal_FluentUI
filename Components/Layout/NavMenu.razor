@@ -12,6 +12,11 @@
         <FluentNavItem Href="User/SignOut" IconRest="@(new Icons.Regular.Size20.SignOut())" IconActive="@(new Icons.Filled.Size20.SignOut())">Sign Out</FluentNavItem>
         <FluentNavItem Href="User/Profile" IconRest="@(new Icons.Regular.Size20.PersonInfo())" IconActive="@(new Icons.Filled.Size20.PersonInfo())">Profile</FluentNavItem>
         <FluentNavItem Href="Account" IconRest="@(new Icons.Regular.Size20.PersonAccounts())" IconActive="@(new Icons.Filled.Size20.PersonAccounts())">Account</FluentNavItem>
+
+        @if (Config.ShowDiagnostics)
+        {
+            <FluentNavItem Href="Diagnostics" IconRest="@(new Icons.Regular.Size20.Info())" IconActive="@(new Icons.Filled.Size20.Info())">Diagnostics</FluentNavItem>
+        }
     }
 </FluentNav>
 
