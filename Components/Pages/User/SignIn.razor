@@ -12,139 +12,97 @@
 
 <h3>SignIn</h3>
 
-<div class="row">
-    <div class="col-md-4">
-        @if (APIRequestInProgress)
+@if (APIRequestInProgress)
+{
+    <Throbber></Throbber>
+}
+<section> 
+    @if (!Config.AllowCustomerLogin && !StaffLoginAccess.IsAllowed)
+    {
+        <StatusMessage Message="No sign-in methods are available from your IP address. Please contact your administrator." />
+    }
+    else
+    {
+        <StatusMessage Message="@errorMessage" Intent=@statusMessageIntent />
+    }
+
+    @if (Config.AllowCustomerLogin || StaffLoginAccess.IsAllowed)
+    {
+        @if (StaffLoginAccess.IsAllowed && Config.AllowCustomerLogin)
         {
-            <Throbber></Throbber>
+            <FluentSwitch Id="signInAsStaffMember" @bind-Value="SignInAsStaffMember">Sign in as staff member</FluentSwitch>
         }
-        <section> 
-            @if (!Config.AllowCustomerLogin && !StaffLoginAccess.IsAllowed)
+        else
+        {
+            if (Config.AllowCustomerLogin)
             {
-                <StatusMessage Message="No sign-in methods are available from your IP address. Please contact your administrator." />
+                SignInAsStaffMember = false;
             }
-            else
+            else if (StaffLoginAccess.IsAllowed)
             {
-                <StatusMessage Message="@errorMessage" Intent=@statusMessageIntent />
+                SignInAsStaffMember = true;
             }
+        }
 
-            @if (Config.AllowCustomerLogin || StaffLoginAccess.IsAllowed)
+        @if (!SignInAsStaffMember)
+        {
+            @if (hasMultipleUserIdentitiesWithEmailAddress)
             {
-                @if (StaffLoginAccess.IsAllowed && Config.AllowCustomerLogin)
-                {
-                    <FluentSwitch Id="signInAsStaffMember" @bind-Value="SignInAsStaffMember">Sign in as staff member</FluentSwitch>
-                }
-                else
-                {
-                    if (Config.AllowCustomerLogin)
-                    {
-                        SignInAsStaffMember = false;
-                    }
-                    else if (StaffLoginAccess.IsAllowed)
-                    {
-                        SignInAsStaffMember = true;
-                    }
-                }
-
-                @if (!SignInAsStaffMember)
-                {
-                    @if (hasMultipleUserIdentitiesWithEmailAddress)
-                    {
-                        <JiwaAPIAutoQueryGrid Name="ContactNameMultiple" 
-                            Model="JiwaFinancials.Jiwa.JiwaServiceModel.Tables.v_Jiwa_DB_ContactNameMultiple"
-                            QueryType="JiwaFinancials.Jiwa.JiwaServiceModel.Tables.v_Jiwa_DB_ContactNameMultipleQuery" 
-                            AutoQuery="@DebtorContactNameMultipleAutoQuery"
-                            ShowPageNavigationHeader="false"
-                            HiddenColumns=@(new List<String> {"RecID"})
-                            CaptionMaps=@(new Dictionary<string, string> { ["Name"] = "Company", ["FirstName"] = "First Name"} )
-                            ItemSelectable="true"
-                            AddSelectButtonColumn="true"
-                            ShowSelectedCheckboxColumn="true"
-                            ItemSelectedCallbackMethod="@ItemSelected"
-                            AuthType="AuthTypes.JiwaAPIKey"
-                            APIExceptionCallbackMethod="@APIException">
-                        </JiwaAPIAutoQueryGrid>
-                    }
-
-                    <EditForm Model="Input" method="post" OnValidSubmit="SignInUser" FormName="signin">
-                        <DataAnnotationsValidator />                
-                        <hr /> 
-                        <h2>Customer Sign in</h2>
-                        <ValidationSummary class="text-danger" role="alert" />
-                        <div class="form-floating mb-3">
-                            <FluentTextInput @bind-Value="Input.Email" Class="full-width" autocomplete="username" aria-required="true" placeholder="name@example.com" Label="Email" />
-                            <ValidationMessage For="() => Input.Email" class="text-danger" />
-                        </div>
-                        <div class="form-floating mb-3">
-                            <FluentTextInput TextInputType="TextInputType.Password" @bind-Value="Input.Password" Class="full-width" autocomplete="current-password" aria-required="true" placeholder="password" Label="Password" />
-                            <ValidationMessage For="() => Input.Password" class="text-danger" />
-                        </div>
-                        <div class="checkbox mb-3">
-                            <label class="form-label">
-                                <FluentCheckbox @bind-Value="Input.RememberMe" />
-                                Remember me
-                            </label>
-                        </div>
-                        <div>
-                            <FluentButton Type="ButtonType.Submit" Class="full-width" Appearance="ButtonAppearance.Primary">Sign in</FluentButton>
-                        </div>
-                        <div>
-                            <p>
-                                @if(SignInAsStaffMember)
-                                {
-                                    <a href="User/ForgotPassword/Staff">Forgot your password?</a>
-                                }
-                                else
-                                {
-                                    <a href="User/ForgotPassword/User">Forgot your password?</a>
-                                }                                
-                            </p>                    
-                        </div>
-                    </EditForm>
-                }
-                else
-                {
-                    <EditForm Model="StaffInput" method="post" OnValidSubmit="SignInUser" FormName="signin">
-                        <DataAnnotationsValidator />            
-                        <hr />
-                        <h2>Staff Sign in</h2>
-                        <ValidationSummary class="text-danger" role="alert" />
-                        <div class="form-floating mb-3">
-                            <FluentTextInput @bind-Value="StaffInput.Username" Class="full-width" autocomplete="username" aria-required="true" placeholder="yourusername" Label="Username" />
-                            <ValidationMessage For="() => StaffInput.Username" class="text-danger" />
-                        </div>
-                        <div class="form-floating mb-3">
-                            <FluentTextInput TextInputType="TextInputType.Password" @bind-Value="StaffInput.Password" Class="full-width" autocomplete="current-password" aria-required="true" placeholder="password" Label="Password" />
-                            <ValidationMessage For="() => StaffInput.Password" class="text-danger" />
-                        </div>
-                        <div class="checkbox mb-3">
-                            <label class="form-label">
-                                <FluentCheckbox @bind-Value="Input.RememberMe" />
-                                Remember me
-                            </label>
-                        </div>
-                        <div>
-                            <FluentButton Type="ButtonType.Submit" Class="full-width" Appearance="ButtonAppearance.Primary">Sign in</FluentButton>
-                        </div>
-                        <div>
-                            <p>
-                                @if (SignInAsStaffMember)
-                                {
-                                    <a href="User/ForgotPassword/Staff">Forgot your password?</a>
-                                }
-                                else
-                                {
-                                    <a href="User/ForgotPassword/User">Forgot your password?</a>
-                                }                                
-                            </p>
-                        </div>
-                    </EditForm>
-                }
+                <JiwaAPIAutoQueryGrid Name="ContactNameMultiple" 
+                    Model="JiwaFinancials.Jiwa.JiwaServiceModel.Tables.v_Jiwa_DB_ContactNameMultiple"
+                    QueryType="JiwaFinancials.Jiwa.JiwaServiceModel.Tables.v_Jiwa_DB_ContactNameMultipleQuery" 
+                    AutoQuery="@DebtorContactNameMultipleAutoQuery"
+                    ShowPageNavigationHeader="false"
+                    HiddenColumns=@(new List<String> {"RecID"})
+                    CaptionMaps=@(new Dictionary<string, string> { ["Name"] = "Company", ["FirstName"] = "First Name"} )
+                    ItemSelectable="true"
+                    AddSelectButtonColumn="true"
+                    ShowSelectedCheckboxColumn="true"
+                    ItemSelectedCallbackMethod="@ItemSelected"
+                    AuthType="AuthTypes.JiwaAPIKey"
+                    APIExceptionCallbackMethod="@APIException">
+                </JiwaAPIAutoQueryGrid>
             }
-        </section>
-    </div>
-</div>
 
+            <EditForm Model="Input" method="post" OnValidSubmit="SignInUser" FormName="signin">
+                <DataAnnotationsValidator />                
+                <hr /> 
+                <h2>Customer Sign in</h2>
+                <FluentValidationSummary />
+                        
+                <FluentStack Orientation="Orientation.Vertical">
+                    <FluentTextInput @bind-Value="Input.Email" Width="400px" autocomplete="username" aria-required="true" placeholder="name@example.com" Label="Email" />
+                    <ValidationMessage For="() => Input.Email" class="text-danger" />                                                
+                    <FluentTextInput TextInputType="TextInputType.Password" @bind-Value="Input.Password" Width="400px" autocomplete="current-password" Required="true" placeholder="password" Label="Password" />
+                    <ValidationMessage For="() => Input.Password" class="text-danger" />
+                    <FluentCheckbox @bind-Value="Input.RememberMe" Label="Remember me" />
+                    <FluentButton Type="ButtonType.Submit" Class="full-width" Appearance="ButtonAppearance.Primary">Sign in</FluentButton>
+                    <a href="User/ForgotPassword/User">Forgot your password?</a>
+                </FluentStack>                                                
+            </EditForm>
+        }
+        else
+        {
+            <EditForm Model="StaffInput" method="post" OnValidSubmit="SignInUser" FormName="signin">
+                <DataAnnotationsValidator />            
+                <hr />
+                <h2>Staff Sign in</h2>
+                <FluentValidationSummary />
+                        
+                <FluentStack Orientation="Orientation.Vertical">
+                    <FluentTextInput @bind-Value="StaffInput.Username" Width="400px"  autocomplete="username" Required="true" placeholder="yourusername" Label="Username" />
+                    <ValidationMessage For="() => StaffInput.Username" class="text-danger" />
+                        
+                    <FluentTextInput TextInputType="TextInputType.Password" @bind-Value="StaffInput.Password" Width="400px" autocomplete="current-password" Required="true" placeholder="password" Label="Password" />
+                    <ValidationMessage For="() => StaffInput.Password" class="text-danger" />                       
+                    <FluentCheckbox @bind-Value="Input.RememberMe" Label="Remember me" />                                                                                                            
+                    <FluentButton Type="ButtonType.Submit" Class="full-width" Appearance="ButtonAppearance.Primary">Sign in</FluentButton>
+                    <a href="User/ForgotPassword/Staff">Forgot your password?</a>
+                </FluentStack>
+            </EditForm>
+        }
+    }
+</section>
 @code {
     private string? errorMessage;
     private MessageBarIntent? statusMessageIntent { get; set; }

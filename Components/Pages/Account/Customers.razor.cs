@@ -971,16 +971,7 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.Account
 
         public async Task DeleteContactName(JiwaFinancials.Jiwa.JiwaServiceModel.Debtors.DebtorContactName ContactName)
         {
-            var result = await DialogService.ShowDialogAsync<OKCancelDialog>(options =>
-            {
-                // Options
-                options.Modal = true;
-                options.Header.CloseAction.Visible = true;
-
-                options.Parameters.Add(nameof(OKCancelDialog.Title), "Delete Contact?");
-                options.Parameters.Add(nameof(OKCancelDialog.Text), $"Delete contact {ContactName.DisplayName()}, {ContactName.EmailAddress} ?");
-
-            });
+            var result = await DialogService.ShowConfirmationAsync($"Are you <strong>sure</strong> you want to delete this contact? <br /><br />{ContactName.DisplayName()}, {ContactName.EmailAddress}");            
 
             if (result.Cancelled == false)
             {
