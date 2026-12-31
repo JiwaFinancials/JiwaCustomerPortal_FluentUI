@@ -174,33 +174,42 @@
                 <FluentTab Id="SalesOrders-tab" Header="Sales Orders">
                     @if (LazyLoadTabIds.Contains("SalesOrders-tab"))
                     {
-                        <JiwaAPIAutoQueryGrid Name="SalesOrders"
-                                              Model="JiwaFinancials.Jiwa.JiwaServiceModel.Tables.v_Jiwa_SalesOrder_List"
-                                              QueryType="JiwaFinancials.Jiwa.JiwaServiceModel.Tables.v_Jiwa_SalesOrder_ListQuery"
-                                              CaptionMaps=@(new Dictionary<string, string>
-                                              {
-                                                  ["InvoiceNoDashHistoryNo"] = "Sales Order No.",
-                                                  ["HistoryNo"] = "History No.",
-                                                  ["InvoiceInitDate"] = "Date",
-                                                  ["OrderNo"] = "Order No.",
-                                                  ["SOReference"] = "Reference",
-                                                  ["FXInvoiceTotalIncTax"] = "Order Total",
-                                                  ["TotalAllocated"] = "Amount Paid",
-                                                  ["CreditNote"] = "Credit",
-                                                  ["CurrencyShortName"] = "Currency",
-                                                  ["DueDate"] = "Pay By"
-                                              } )
-                                              HiddenColumns=@(new List<string>() { "InvoiceID", "CurrencyID" })
-                                              AutoQuery="@SalesOrdersAutoQuery"
-                                              NoAuthenticationTokenCallbackMethod="@NoAuthenticationToken"
-                                              APIExceptionCallbackMethod="@APIException"
-                                              DataCellRenderFragmentCallbackMethod="@SalesOrdersGridDataCellRenderFragment"></JiwaAPIAutoQueryGrid>
+                        <FluentStack Orientation="Orientation.Vertical">
+                            <JiwaAPIAutoQueryGrid Name="SalesOrders"
+                                                  Model="JiwaFinancials.Jiwa.JiwaServiceModel.Tables.v_Jiwa_SalesOrder_List"
+                                                  QueryType="JiwaFinancials.Jiwa.JiwaServiceModel.Tables.v_Jiwa_SalesOrder_ListQuery"
+                                                  CaptionMaps=@(new Dictionary<string, string>
+                                                  {
+                                                      ["InvoiceNoDashHistoryNo"] = "Sales Order No.",
+                                                      ["HistoryNo"] = "History No.",
+                                                      ["InvoiceInitDate"] = "Date",
+                                                      ["OrderNo"] = "Order No.",
+                                                      ["SOReference"] = "Reference",
+                                                      ["FXInvoiceTotalIncTax"] = "Order Total",
+                                                      ["TotalAllocated"] = "Amount Paid",
+                                                      ["CreditNote"] = "Credit",
+                                                      ["CurrencyShortName"] = "Currency",
+                                                      ["DueDate"] = "Pay By"
+                                                  } )
+                                                  HiddenColumns=@(new List<string>() { "InvoiceID", "CurrencyID" })
+                                                  AutoQuery="@SalesOrdersAutoQuery"
+                                                  NoAuthenticationTokenCallbackMethod="@NoAuthenticationToken"
+                                                  APIExceptionCallbackMethod="@APIException"
+                                                  DataCellRenderFragmentCallbackMethod="@SalesOrdersGridDataCellRenderFragment"></JiwaAPIAutoQueryGrid>
+
+                            <FluentSpacer Orientation="Orientation.Vertical" Height="10px"></FluentSpacer>
+
+                            <FluentButton OnClick="(() => CreateSalesOrder())" Appearance="ButtonAppearance.Primary" IconEnd="@(new Icons.Regular.Size20.ShoppingBagAdd())">
+                                Create Sales Order
+                            </FluentButton>
+                        </FluentStack>
                     }
                 </FluentTab>
 
                 <FluentTab Id="SalesQuotes-tab" Header="Sales Quotes">
                     @if (LazyLoadTabIds.Contains("SalesQuotes-tab"))
                     {
+                        <FluentStack Orientation="Orientation.Vertical">
                         <JiwaAPIAutoQueryGrid Name="SalesQuotes"
                                               Model="JiwaFinancials.Jiwa.JiwaServiceModel.Tables.v_Jiwa_SalesQuote_List"
                                               QueryType="JiwaFinancials.Jiwa.JiwaServiceModel.Tables.v_Jiwa_SalesQuote_ListQuery"
@@ -220,6 +229,12 @@
                                               APIExceptionCallbackMethod="@APIException"
                                               DataCellRenderFragmentCallbackMethod="@SalesQuotesGridDataCellRenderFragment"
                                               HeaderCellRenderFragmentCallbackMethod="@SalesQuotesGridHeaderCellRenderFragment"></JiwaAPIAutoQueryGrid>
+                            <FluentSpacer Orientation="Orientation.Vertical" Height="10px"></FluentSpacer>
+
+                            <FluentButton OnClick="(() => CreateQuote())" Appearance="ButtonAppearance.Primary" IconEnd="@(new Icons.Regular.Size20.ShoppingBagAdd())">
+                                Create Quote
+                            </FluentButton>
+                        </FluentStack>
                     }
                 </FluentTab>
 

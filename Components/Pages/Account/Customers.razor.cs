@@ -1097,6 +1097,19 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.Account
             return default(TResponse);
         }
 
+        private Task CreateSalesOrder()
+        {
+            NavigationManager.NavigateTo($"/SalesOrder/NULL/?CreateForDebtorID={Debtor.DebtorID}&returnUrl={NavigationManager.Uri}");
+
+            return Task.CompletedTask;
+        }
+
+        private Task CreateQuote()
+        {
+            NavigationManager.NavigateTo($"/SalesQuote/NULL/?CreateForDebtorID={Debtor.DebtorID}&returnUrl={NavigationManager.Uri}");
+            return Task.CompletedTask;
+        }
+
         public async void ItemSelected(JiwaFinancials.Jiwa.JiwaServiceModel.Tables.Or.v_Jiwa_Debtor_ListOR item)
         {
             // when a debtor is selected from the customer list, we need to read the debtor

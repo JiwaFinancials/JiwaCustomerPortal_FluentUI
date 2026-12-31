@@ -1,4 +1,4 @@
-<table data-selectable="@(ShowSelectedCheckboxColumn ? "" : "no-check")" id="@Name">
+<table data-selectable="@(ShowSelectedCheckboxColumn ? "" : "no-check")" id="@Name" width="100%">
     <thead>
         <tr>
             @foreach (Column column in Cells.Columns.Where(x => x.IsVisible && !x.IsHidden).OrderBy(x => x.ColumnNo))
@@ -144,17 +144,20 @@
                                 case CellType.DecimalCellType:
                                     CellType.DecimalCellType decimalCellType = (CellType.DecimalCellType)cell.CellType;
                                     if (cell.IsEditable)
-                                    {
+                                    {                                        
                                         // TODO: Look into attribute splatting instead specifying attributes
-                                        <td style=@StyleHorizontalAlignment(decimalCellType.HorizontalAlignment) colspan="@cell.ColSpan">
-                                            @if (cell.Value is null || cell.Value == "")
-                                            {
-                                                <input type="number" class="form-control" id="@Cells[column.Id, row].Key" value="" style="@StyleHorizontalAlignment(decimalCellType.HorizontalAlignment)" step="@(Math.Pow(10, (double)-decimalCellType.MinDecimalPlaces))" min="@decimalCellType.MinValue" max="@decimalCellType.MaxValue" @onchange="@(async (e) => { await OnCellValueChanged(cell, e); })">
-                                            }
-                                            else
-                                            {
-                                                <input type="number" class="form-control" id="@Cells[column.Id, row].Key" value="@Config.FormattedDecimals((decimal)cell.Value, decimalCellType.MinDecimalPlaces)" style="@StyleHorizontalAlignment(decimalCellType.HorizontalAlignment)" step="@(Math.Pow(10, (double)-decimalCellType.MinDecimalPlaces))" min="@decimalCellType.MinValue" max="@decimalCellType.MaxValue" @onchange="@(async (e) => { await OnCellValueChanged(cell, e); })">
-                                            }
+                                        <td style=@StyleHorizontalAlignment(decimalCellType.HorizontalAlignment) colspan="@cell.ColSpan">                                           
+                                            <FluentNumberInput Width="100%" TValue="decimal?"
+                                                                id="@Cells[column.Id, row].Key"
+                                                                step="@((decimal)(Math.Pow(10, -decimalCellType.MinDecimalPlaces)))"
+                                                                min="@decimalCellType.MinValue"
+                                                                max="@decimalCellType.MaxValue"
+                                                                style="@StyleHorizontalAlignment(decimalCellType.HorizontalAlignment)"
+                                                                ControlStyle="@StyleHorizontalAlignment(decimalCellType.HorizontalAlignment)"
+                                                                Value="(decimal?)cell.Value"
+                                                                ReadOnly="@(!cell.IsEditable)"
+                                                                ValueChanged="@(async (value) => { await OnCellValueChanged(cell, new ChangeEventArgs() { Value = value } ); })">
+                                            </FluentNumberInput>                                                                                            
                                         </td>
                                     }
                                     else
@@ -168,6 +171,7 @@
                                             <td style=@StyleHorizontalAlignment(decimalCellType.HorizontalAlignment) colspan="@cell.ColSpan">@Config.FormattedDecimals((decimal)cell.Value, decimalCellType.MinDecimalPlaces)</td>
                                         }
                                     }
+                                                                        
                                     break;
 
                                 case CellType.IntegerCellType:
@@ -175,8 +179,18 @@
                                     if (cell.IsEditable)
                                     {
                                         <td style=@StyleHorizontalAlignment(integerCellType.HorizontalAlignment) colspan="@cell.ColSpan">
-                                            <input type="number" class="form-control" id="@Cells[column.Id, row].Key" value="@cell.Value" style="@StyleHorizontalAlignment(integerCellType.HorizontalAlignment)" step="1" min="@integerCellType.MinValue" max="@integerCellType.MaxValue" @onchange="@(async (e) => { await OnCellValueChanged(cell, e); })">
-                                        </td>
+                                            <FluentNumberInput Width="100%" TValue="int?"
+                                                               id="@Cells[column.Id, row].Key"
+                                                               step="1"
+                                                               min="@integerCellType.MinValue"
+                                                               max="@integerCellType.MaxValue"
+                                                               style="@StyleHorizontalAlignment(integerCellType.HorizontalAlignment)"
+                                                               ControlStyle="@StyleHorizontalAlignment(integerCellType.HorizontalAlignment)"
+                                                               Value="(int?)cell.Value"
+                                                               ReadOnly="@(!cell.IsEditable)"
+                                                               ValueChanged="@(async (value) => { await OnCellValueChanged(cell, new ChangeEventArgs() { Value = value } ); })">
+                                            </FluentNumberInput>
+                                        </td>                
                                     }
                                     else
                                     {
@@ -196,7 +210,14 @@
                                     if (cell.IsEditable)
                                     {
                                         <td style=@StyleHorizontalAlignment(textCellType.HorizontalAlignment) colspan="@cell.ColSpan">
-                                            <input type="text" class="form-control" id="@Cells[column.Id, row].Key" style="@StyleHorizontalAlignment(textCellType.HorizontalAlignment)" value="@cell.Value" maxlength="@textCellType.MaxLength" @onchange="@(async (e) => { await OnCellValueChanged(cell, e); })">
+                                        <FluentTextInput Width="100%"  
+                                                         id="@Cells[column.Id, row].Key"
+                                                         style="@StyleHorizontalAlignment(textCellType.HorizontalAlignment)"
+                                                         ControlStyle="@StyleHorizontalAlignment(textCellType.HorizontalAlignment)"
+                                                         Value="@cell.Value.ToString()"
+                                                         ValueChanged="@(async (value) => { await OnCellValueChanged(cell, new ChangeEventArgs() { Value = value } ); })" 
+                                                         MaxLength="@textCellType.MaxLength">
+                                            </FluentTextInput>                                            
                                         </td>
                                     }
                                     else

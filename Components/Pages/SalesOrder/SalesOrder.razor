@@ -1,0 +1,253 @@
+@page "/SalesOrder/{InvoiceId}"
+@using JiwaCustomerPortal_FluentUI.Components.AutoQueryGrid.Inventory
+@using JiwaCustomerPortal_FluentUI.Components.Grid.CustomField
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
+@using JiwaCustomerPortal_FluentUI.Components.Grid;
+
+@inject ProtectedLocalStorage ProtectedLocalStore
+@inject NavigationManager NavigationManager
+@inject WebPortalUserSessionStateContainer WebPortalUserSessionStateContainer
+@inject BrowserService BrowserService
+@inject IDialogService DialogService
+@inject INotificationService NotificationService
+
+<PageTitle>Sales Order</PageTitle>
+
+@if (APIRequestInProgressCount > 0)
+{
+    <Throbber></Throbber>
+}
+
+<StatusMessage Message="@statusMessage"/>
+
+@if (CustomFieldLookupRenderFragment != null)
+{
+    @CustomFieldLookupRenderFragment
+}
+
+@if (salesOrder != null)
+{
+    <FluentCard Appearance="@CardAppearance.Filled">
+        <FluentGrid Spacing="1" AdaptiveRendering="true">
+        
+            <FluentGridItem Xs="12" Sm="2">
+                <FluentTextInput Width="100%"  Label="Invoice No." Value="@salesOrder.InvoiceNo" ReadOnly=true />
+            </FluentGridItem>
+
+            <FluentGridItem Xs="12" Sm="2">
+                <FluentTextInput Width="100%"  Label="Account No." Value="@salesOrder.DebtorAccountNo" ReadOnly=true />
+            </FluentGridItem>
+
+            <FluentGridItem Xs="12" Sm="7">
+                <FluentTextInput Width="100%" Label="Name" Value="@salesOrder.DebtorName" ReadOnly=true />
+            </FluentGridItem>
+
+            <FluentGridItem Xs="12" Sm="1">
+                @if (salesOrder.Status == JiwaFinancials.Jiwa.JiwaServiceModel.SalesOrders.SalesOrder.SalesOrderStatuses.e_SalesOrderEntered || salesOrder.Status == JiwaFinancials.Jiwa.JiwaServiceModel.SalesOrders.SalesOrder.SalesOrderStatuses.e_SalesOrderUnprocessedPrinted)
+                {
+                    <FluentBadge Content="Entered" Size=BadgeSize.Large Color="BadgeColor.Brand" />
+                }
+                else if (salesOrder.Status == JiwaFinancials.Jiwa.JiwaServiceModel.SalesOrders.SalesOrder.SalesOrderStatuses.e_SalesOrderProcessed)
+                {
+                    <FluentBadge Content="Processed" Size=BadgeSize.Large Color="BadgeColor.Informative" />
+                }
+                else if (salesOrder.Status == JiwaFinancials.Jiwa.JiwaServiceModel.SalesOrders.SalesOrder.SalesOrderStatuses.e_SalesOrderClosed)
+                {
+                    <FluentBadge Content="Closed" Size=BadgeSize.Large Color="BadgeColor.Danger" />
+                }
+
+                <a href="/SalesOrderPDF/@SelectedHistory.InvoiceHistoryID" target="_blank" rel="noopener noreferrer" style="margin-left: auto;">
+                    <FluentIcon Value="@(new Icons.Regular.Size48.Print())" Color="@Color.Primary" />
+                </a>
+            </FluentGridItem>
+
+            <FluentGridItem Xs="12" Sm="2">            
+                <FluentDatePicker Width="100%" Label="Date" 
+                                  Value="@salesOrder.InvoiceInitDate" ReadOnly="@(!IsEditable)"                                
+                                  ValueChanged="@(async (DateTime? date) => await SalesOrderChanged(dto => dto.InvoiceInitDate = date))" />
+            </FluentGridItem>
+
+            <FluentGridItem Xs="12" Sm="2">
+                <FluentTextInput Width="100%" Label="Order No." Value="@salesOrder.OrderNo" ReadOnly="@(!IsEditable)"
+                                 @onchange=" @(async (e) =>
+                                              {
+                                                  await SalesOrderChanged((dtoSalesOrder) =>
+                                                  {
+                                                      dtoSalesOrder.OrderNo = e.Value.ToString();
+                                                  });
+                                              })" />
+            </FluentGridItem>
+
+            <FluentGridItem Xs="12" Sm="2">
+                <FluentTextInput Width="100%" Label="Reference" Value="@salesOrder.SOReference" ReadOnly="@(!IsEditable)"
+                                 @onchange=" @(async (e) =>
+                                                          {
+                                                              await SalesOrderChanged((dtoSalesOrder) =>
+                                                              {
+                                                                  dtoSalesOrder.SOReference = e.Value.ToString();
+                                                              });
+                                                          })" />
+            </FluentGridItem>
+
+            <FluentGridItem Xs="12" Sm="12">
+                <img src="data:image/png;base64,@Convert.ToBase64String(Config.Currencies[salesOrder.CurrencyID].Picture)" width="30" height="20">
+                @salesOrder.CurrencyShortName
+            </FluentGridItem>    
+
+            <FluentGridItem Xs="4" Sm="4">
+                <FluentSelect Width="100%" Label="Snapshot" Appearance="@ListAppearance.Outline"
+                              Items="@salesOrder.Histories" 
+                              TOption="JiwaFinancials.Jiwa.JiwaServiceModel.SalesOrders.SalesOrderHistory" 
+                              TValue="JiwaFinancials.Jiwa.JiwaServiceModel.SalesOrders.SalesOrderHistory"
+                              OptionText="@(history => $"{history?.Ref}")" 
+                              OptionValueToString="@(history => history?.InvoiceHistoryID)"
+                              Value="@SelectedHistory"
+                              @onchange="SelectedHistoryChange" />
+            </FluentGridItem>
+        </FluentGrid>
+    </FluentCard>
+
+    <FluentTabs ActiveTabId="@SelectedTabId" ActiveTabIdChanged="OnSelectTab">        
+        <FluentTab Id="Items-tab" Header="Items">
+            <FluentCard Appearance="@CardAppearance.Filled">
+                <Grid @ref="@SalesOrderLinesGrid" Name="SalesOrderLines" Cells="@SalesOrderLinesGridCells" CellButtonClicked="@SalesOrderLinesGrid_CellButtonClicked" CellChanged="@SalesOrderLinesGrid_CellChanged" DisplayMethod="@DisplaySalesOrderLines" />
+            </FluentCard>
+
+            <FluentSpacer Orientation="Orientation.Vertical" Height="10px"></FluentSpacer>
+
+            <FluentGrid Spacing="1" AdaptiveRendering="true" Width="100%">
+                <FluentGridItem Xs="12" Sm="4">
+                    <FluentCard Appearance="@CardAppearance.Filled">
+                        <Grid @ref="@FreightGrid" Name="Freight" Cells="@FreightGridCells" CellChanged="@FreightGrid_CellChanged" DisplayMethod="@DisplayFreight" />
+                    </FluentCard>
+                </FluentGridItem>
+
+                <FluentGridItem Xs="12" Sm="4">
+                </FluentGridItem>
+
+                <FluentGridItem Xs="12" Sm="4" Justify="JustifyContent.FlexEnd">
+                    <FluentCard Appearance="@CardAppearance.Filled">
+                        <Grid @ref="@TotalsGrid" Name="Totals" Cells="@TotalsGridCells" DisplayMethod="@DisplayTotals" />
+                    </FluentCard>
+                </FluentGridItem>
+            </FluentGrid>
+
+            @if (IsEditable)
+            {
+                <FluentSpacer Orientation="Orientation.Vertical" Height="10px"></FluentSpacer>
+
+                <FluentButton OnClick="(() => AddInventoryItem())" Appearance="ButtonAppearance.Primary" IconEnd="@(new Icons.Regular.Size20.CollectionsAdd())">
+                    Add Item                    
+                </FluentButton>
+                <FluentButton OnClick="(() => AddSalesOrderCommentLine())" Appearance="ButtonAppearance.Primary" IconEnd="@(new Icons.Regular.Size20.CommentAdd())">
+                    Add Comment                    
+                </FluentButton>
+            }            
+        </FluentTab>
+
+        <FluentTab Id="Shipping-tab" Header="Shipping">
+            
+            <FluentCard Appearance="@CardAppearance.Filled">
+                    
+                <h5>Shipping Address</h5>
+
+                <FluentGrid Spacing="1" AdaptiveRendering="true" Width="100%">
+                    <FluentGridItem Xs="12" Sm="6">
+                        <FluentGrid Spacing="1" AdaptiveRendering="true">
+                            <FluentGridItem Xs="12" Sm="6">
+                                <FluentTextInput Width="100%" 
+                                Label="Addressee" 
+                                Value="@salesOrder.DeliveryAddressee" 
+                                ReadOnly="@(!IsEditable)"                                         
+                                @onchange=" @(async (e) => { await SalesOrderChanged((dtoSalesOrder) => { dtoSalesOrder.DeliveryAddressee = e.Value.ToString();}); })" />
+                            </FluentGridItem>
+
+                            <FluentGridItem Xs="12" Sm="6" >
+                                <FluentTextInput Width="100%"
+                                                 Label="Contact Name"
+                                                 Value="@salesOrder.DeliveryAddressContactName"
+                                                 ReadOnly="@(!IsEditable)"
+                                                 @onchange=" @(async (e) => { await SalesOrderChanged((dtoSalesOrder) => { dtoSalesOrder.DeliveryAddressContactName = e.Value.ToString(); }); })" />
+                            </FluentGridItem>
+                    
+                            <FluentGridItem Xs="12" Sm="6">
+                                <FluentTextInput Width="100%"
+                                                 Label="Address 1"
+                                                 Value="@salesOrder.DeliveryAddress1"
+                                                 ReadOnly="@(!IsEditable)"
+                                                 @onchange=" @(async (e) => { await SalesOrderChanged((dtoSalesOrder) => { dtoSalesOrder.DeliveryAddress1 = e.Value.ToString(); }); })" />
+                            </FluentGridItem>
+
+                            <FluentGridItem Xs="12" Sm="6">
+                                <FluentTextInput Width="100%"
+                                                 Label="Address 2"
+                                                 Value="@salesOrder.DeliveryAddress1"
+                                                 ReadOnly="@(!IsEditable)"
+                                                 @onchange=" @(async (e) => { await SalesOrderChanged((dtoSalesOrder) => { dtoSalesOrder.DeliveryAddress1 = e.Value.ToString(); }); })" />
+                            </FluentGridItem>
+
+                            <FluentGridItem Xs="12" Sm="6">
+                                <FluentTextInput Width="100%"
+                                                 Label="State"
+                                                 Value="@salesOrder.DeliveryAddressState"
+                                                 ReadOnly="@(!IsEditable)"
+                                                 @onchange=" @(async (e) => { await SalesOrderChanged((dtoSalesOrder) => { dtoSalesOrder.DeliveryAddressState = e.Value.ToString(); }); })" />
+                            </FluentGridItem>
+
+                            <FluentGridItem Xs="12" Sm="6">
+                                <FluentTextInput Width="100%"
+                                                 Label="Suburb"
+                                                 Value="@salesOrder.DeliveryAddressSuburb"
+                                                 ReadOnly="@(!IsEditable)"
+                                                 @onchange=" @(async (e) => { await SalesOrderChanged((dtoSalesOrder) => { dtoSalesOrder.DeliveryAddressSuburb = e.Value.ToString(); }); })" />
+                            </FluentGridItem>
+
+                            <FluentGridItem Xs="12" Sm="6">
+                                <FluentTextInput Width="100%"
+                                                 Label="Postcode"
+                                                 Value="@salesOrder.DeliveryAddressPostcode"
+                                                 ReadOnly="@(!IsEditable)"
+                                                 @onchange=" @(async (e) => { await SalesOrderChanged((dtoSalesOrder) => { dtoSalesOrder.DeliveryAddressPostcode = e.Value.ToString(); }); })" />
+                            </FluentGridItem>
+
+                            <FluentGridItem Xs="12" Sm="6">
+                                <FluentTextInput Width="100%"
+                                                 Label="Country"
+                                                 Value="@salesOrder.DeliveryAddressCountry"
+                                                 ReadOnly="@(!IsEditable)"
+                                                 @onchange=" @(async (e) => { await SalesOrderChanged((dtoSalesOrder) => { dtoSalesOrder.DeliveryAddressCountry = e.Value.ToString(); }); })" />
+                            </FluentGridItem>                            
+                        </FluentGrid>                        
+                    </FluentGridItem>
+
+                </FluentGrid>
+
+                <FluentTextArea Width="100%" Height="100px"
+                                Label="Delivery Instructions"
+                                Value="@salesOrder.DeliveryAddressCourierDetails"
+                                ReadOnly="@(!IsEditable)"                                
+                                @onchange=" @(async (e) => { await SalesOrderChanged((dtoSalesOrder) => { dtoSalesOrder.DeliveryAddressCourierDetails = e.Value.ToString(); }); })" />
+
+                <FluentTextArea Width="100%" Height="100px"
+                                Label="Notes"
+                                Value="@salesOrder.DeliveryAddressNotes"
+                                ReadOnly="@(!IsEditable)"                                
+                                @onchange=" @(async (e) => { await SalesOrderChanged((dtoSalesOrder) => { dtoSalesOrder.DeliveryAddressNotes = e.Value.ToString(); }); })" />
+            </FluentCard>                            
+        </FluentTab>        
+
+        <FluentTab Id="CustomFields-tab" Header="Custom Fields">
+            <FluentTabs ActiveTabId="@CustomFieldsSelectedTabId" ActiveTabIdChanged="OnSelectCustomFieldsTab">
+                <FluentTab Id="OrderCustomFields-tab" Header="Order">
+                    <CustomFieldGrid @ref="@SalesOrderCustomFieldsGrid" Name="SalesOrderCustomFieldsGrid" PageHost="@this" CustomFields="@((WebPortalUserSessionStateContainer.WebPortalUserSession?.AuthProvider == "credentials") ? Config.StaffLogin_SalesOrderCustomFields : Config.CustomerLogin_SalesOrderCustomFields)" CustomFieldValuesHost="@salesOrder" IsEditable="@IsEditable" CustomFieldChanged="@SalesOrderCustomFieldsGrid_CustomFieldChanged"></CustomFieldGrid>                    
+                </FluentTab>
+                <FluentTab Id="HistoryCustomFields-tab" Header="History">
+                    <CustomFieldGrid @ref="@SalesOrderHistoryCustomFieldsGrid" Name="SalesOrderHistoryCustomFieldsGrid" PageHost="@this" CustomFields="@((WebPortalUserSessionStateContainer.WebPortalUserSession?.AuthProvider == "credentials") ? Config.StaffLogin_SalesOrderHistoryCustomFields : Config.CustomerLogin_SalesOrderHistoryCustomFields)" CustomFieldValuesHost="@SelectedHistory" IsEditable="@IsEditable" CustomFieldChanged="@SalesOrderHistoryCustomFieldsGrid_CustomFieldChanged"></CustomFieldGrid>
+                </FluentTab>            
+            </FluentTabs>
+        </FluentTab>
+    </FluentTabs>    
+}
+@code {
+    
+}
