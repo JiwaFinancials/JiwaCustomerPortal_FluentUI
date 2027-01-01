@@ -305,7 +305,7 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.SalesOrder
             if (salesOrderLine != null)
             {
                 switch (args.cell.Column.Id)
-                {                    
+                {
                     case "PartNo":
                         await SalesOrderLineChanged(args.e, salesOrderLine.InvoiceLineID, (dtoLine) =>
                         {

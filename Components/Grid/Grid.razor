@@ -62,19 +62,15 @@
                                     if (cell.IsEditable)
                                     {
                                         <td style=@StyleHorizontalAlignment(cell.HorizontalAlignment) colspan="@cell.ColSpan">
-                                            <select class="form-control" name="@Cells[column.Id, row].Key" id="@Cells[column.Id, row].Key" @onchange="async (e) => { await OnCellValueChanged(cell, e); }">
-                                                @foreach (var item in comboCellType.ComboKeyValuePairs)
-                                                {
-                                                    if (cell.Value != null && cell.Value.ToString() == @item.Key)
-                                                    {
-                                                        <option value="@item.Key" selected>@item.Value</option>
-                                                    }
-                                                    else
-                                                    {
-                                                        <option value="@item.Key">@item.Value</option>
-                                                    }
-                                                }
-                                            </select>
+                                            <FluentSelect TOption="string"
+                                                          TValue="string"
+                                                          Width="100%"
+                                                          Name="@Cells[column.Id, row].Key"
+                                                          Id="@Cells[column.Id, row].Key"
+                                                          Items="@comboCellType.ComboKeyValuePairs.Keys"
+                                                          OptionText="@(key => comboCellType.ComboKeyValuePairs[key])"
+                                                          Value="@(cell.Value?.ToString())"
+                                                          ValueChanged="@(async (string? value) => { await OnCellValueChanged(cell, new ChangeEventArgs() { Value = value }); })" />
                                         </td>
                                     }
                                     else
