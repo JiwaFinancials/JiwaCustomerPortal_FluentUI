@@ -1,5 +1,6 @@
 using JiwaCustomerPortal_FluentUI.Components.AutoQueryGrid.Inventory;
 using JiwaCustomerPortal_FluentUI.Components.Grid;
+using JiwaCustomerPortal_FluentUI.Components.Grid.CellType;
 using JiwaCustomerPortal_FluentUI.Components.Grid.CustomField;
 using JiwaCustomerPortal_FluentUI.Components.Pages.Account;
 using JiwaFinancials.Jiwa.JiwaServiceModel.CustomFields;
@@ -219,6 +220,8 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.SalesOrder
 
                 if (salesOrderLine.CommentLine ?? false)
                 {
+                    ((TextCellType)SalesOrderLinesGridCells["PartNo", row].CellType).IsMultiline = true;
+                    ((TextCellType)SalesOrderLinesGridCells["PartNo", row].CellType).MaxLength = 2000;
                     SalesOrderLinesGridCells["PartNo", row].Value = salesOrderLine.CommentText;
                     SalesOrderLinesGridCells["PartNo", row].IsEditable = IsEditable;
                     // set a cell span
@@ -302,11 +305,11 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.SalesOrder
             if (salesOrderLine != null)
             {
                 switch (args.cell.Column.Id)
-                {
+                {                    
                     case "PartNo":
                         await SalesOrderLineChanged(args.e, salesOrderLine.InvoiceLineID, (dtoLine) =>
                         {
-                            dtoLine.CommentText = args.e.Value.ToString();
+                            dtoLine.CommentText = args.e.Value is null ? null : args.e.Value.ToString();
                         });
                         break;
 
@@ -314,8 +317,12 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.SalesOrder
                         await SalesOrderLineChanged(args.e, salesOrderLine.InvoiceLineID, (dtoLine) =>
                         {
                             decimal value = 0;
-                            decimal.TryParse(args.e.Value.ToString(), out value);
-                            // We don't test the result of the decimal.TryPase - anything invalid is 0
+                            if (args.e.Value is not null)
+                            {
+                                // We don't test the result of the decimal.TryPase - anything invalid is 0
+                                decimal.TryParse(args.e.Value.ToString(), out value);
+                            }
+                            
                             dtoLine.QuantityOrdered = value;
                         });
 
@@ -324,8 +331,11 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.SalesOrder
                         await SalesOrderLineChanged(args.e, salesOrderLine.InvoiceLineID, (dtoLine) =>
                         {
                             decimal value = 0;
-                            decimal.TryParse(args.e.Value.ToString(), out value);
-                            // We don't test the result of the decimal.TryPase - anything invalid is 0
+                            if (args.e.Value is not null)
+                            {
+                                // We don't test the result of the decimal.TryPase - anything invalid is 0
+                                decimal.TryParse(args.e.Value.ToString(), out value);
+                            }
                             dtoLine.FXDiscountedPrice = value;
                         });
 
@@ -372,21 +382,36 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.SalesOrder
             {
                 await SalesOrderChanged((dtoSalesOrder) =>
                 {
-                    dtoSalesOrder.Cartage1ExGst = decimal.Parse(args.e.Value.ToString());
+                    if (args.e.Value is not null)
+                    {
+                        decimal.TryParse(args.e.Value.ToString(), out var value);
+                        // We don't test the result of the decimal.TryParse - anything invalid is 0
+                        dtoSalesOrder.Cartage1ExGst = value;
+                    }
                 });
             }
             else if(args.cell.Row == 1)
             {
                 await SalesOrderChanged( (dtoSalesOrder) =>
                 {
-                    dtoSalesOrder.Cartage2ExGst = decimal.Parse(args.e.Value.ToString());
+                    if (args.e.Value is not null)
+                    {
+                        decimal.TryParse(args.e.Value.ToString(), out var value);
+                        // We don't test the result of the decimal.TryParse - anything invalid is 0
+                        dtoSalesOrder.Cartage2ExGst = value;
+                    }
                 });
             }
             else if (args.cell.Row == 2)
             {
                 await SalesOrderChanged((dtoSalesOrder) =>
                 {
-                    dtoSalesOrder.Cartage3ExGst = decimal.Parse(args.e.Value.ToString());
+                    if (args.e.Value is not null)
+                    {
+                        decimal.TryParse(args.e.Value.ToString(), out var value);
+                        // We don't test the result of the decimal.TryParse - anything invalid is 0
+                        dtoSalesOrder.Cartage3ExGst = value;
+                    }
                 });
             }
         }

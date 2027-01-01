@@ -50,33 +50,11 @@
                                     </td>
                                     break;
 
-                                case CellType.CheckboxCellType:
-                                    if (cell.IsEditable)
-                                    {
-                                        <td style=@StyleHorizontalAlignment(cell.HorizontalAlignment) colspan="@cell.ColSpan">
-                                            @if (!(cell.Value is null) && (bool)cell.Value)
-                                            {
-                                                <input type="checkbox" id="@Cells[column.Id, row].Key" checked @onchange="async (e) => { await OnCellValueChanged(cell, e); }">
-                                            }
-                                            else
-                                            {
-                                                <input type="checkbox" id="@Cells[column.Id, row].Key" @onchange="async (e) => { await OnCellValueChanged(cell, e); }">
-                                            }
-                                        </td>
-                                    }
-                                    else
-                                    {
-                                        <td style=@StyleHorizontalAlignment(cell.HorizontalAlignment) colspan="@cell.ColSpan">
-                                            @if (!(cell.Value is null) && (bool)cell.Value)
-                                            {
-                                                <input type="checkbox" disabled id="@Cells[column.Id, row].Key" checked>
-                                            }
-                                            else
-                                            {
-                                                <input type="checkbox" disabled id="@Cells[column.Id, row].Key">
-                                            }
-                                        </td>
-                                    }
+                                case CellType.CheckboxCellType:                                    
+                                    <td style=@StyleHorizontalAlignment(cell.HorizontalAlignment) colspan="@cell.ColSpan">
+                                        <FluentCheckbox Margin="0" id="@Cells[column.Id, row].Key" Disabled="!cell.IsEditable" Value="cell.Value is null ? false : (bool)cell.Value" ValueChanged="@(async (value) => { await OnCellValueChanged(cell, new ChangeEventArgs() { Value = value }); })" />
+                                    </td>
+                                    
                                     break;
 
                                 case CellType.ComboCellType:
@@ -116,36 +94,27 @@
 
                                 case CellType.DateCellType:
                                     CellType.DateCellType dateCellType = (CellType.DateCellType)cell.CellType;
+
                                     if (cell.IsEditable)
                                     {
-                                        string? dateValue = null;
-                                        if (cell.Value != null)
-                                        {
-                                            dateValue = ((DateTime)cell.Value).ToString("yyyy-MM-dd");
-                                        }
-
                                         <td style=@StyleHorizontalAlignment(dateCellType.HorizontalAlignment) colspan="@cell.ColSpan">
-                                            <input type="date" class="form-control" id="@Cells[column.Id, row].Key" style="@StyleHorizontalAlignment(dateCellType.HorizontalAlignment)" value="@dateValue" @onchange="@(async (e) => { await OnCellValueChanged(cell, e); })">
+                                            <FluentDatePicker Width="100%"
+                                            Value="cell.Value is null ? null : (DateTime)cell.Value" 
+                                            ReadOnly="@(!cell.IsEditable)"
+                                            ValueChanged="@(async (DateTime? date) => { await OnCellValueChanged(cell, new ChangeEventArgs() { Value = date } ); })" />
                                         </td>
                                     }
                                     else
                                     {
-                                        if (Cells[column.Id, row].Value != null)
-                                        {
-                                            <td style=@StyleHorizontalAlignment(dateCellType.HorizontalAlignment) colspan="@cell.ColSpan">@(((DateTime)Cells[column.Id, row].Value).ToString(dateCellType.DateFormat))</td>
-                                        }
-                                        else
-                                        {
-                                            <td style=@StyleHorizontalAlignment(dateCellType.HorizontalAlignment) colspan="@cell.ColSpan"></td>
-                                        }
+                                        <td style=@StyleHorizontalAlignment(dateCellType.HorizontalAlignment) colspan="@cell.ColSpan">@(cell.Value is null ? string.Empty : ((DateTime)cell.Value).ToString(dateCellType.DateFormat))</td>
                                     }
+
                                     break;
 
                                 case CellType.DecimalCellType:
-                                    CellType.DecimalCellType decimalCellType = (CellType.DecimalCellType)cell.CellType;
+                                    CellType.DecimalCellType decimalCellType = (CellType.DecimalCellType)cell.CellType;                                    
                                     if (cell.IsEditable)
                                     {                                        
-                                        // TODO: Look into attribute splatting instead specifying attributes
                                         <td style=@StyleHorizontalAlignment(decimalCellType.HorizontalAlignment) colspan="@cell.ColSpan">                                           
                                             <FluentNumberInput Width="100%" TValue="decimal?"
                                                                 id="@Cells[column.Id, row].Key"
@@ -154,7 +123,7 @@
                                                                 max="@decimalCellType.MaxValue"
                                                                 style="@StyleHorizontalAlignment(decimalCellType.HorizontalAlignment)"
                                                                 ControlStyle="@StyleHorizontalAlignment(decimalCellType.HorizontalAlignment)"
-                                                                Value="(decimal?)cell.Value"
+                                                                Value="cell.Value is null ? null : (decimal?)cell.Value"
                                                                 ReadOnly="@(!cell.IsEditable)"
                                                                 ValueChanged="@(async (value) => { await OnCellValueChanged(cell, new ChangeEventArgs() { Value = value } ); })">
                                             </FluentNumberInput>                                                                                            
@@ -162,20 +131,12 @@
                                     }
                                     else
                                     {
-                                        if (cell.Value is null)
-                                        {
-                                            <td style=@StyleHorizontalAlignment(decimalCellType.HorizontalAlignment) colspan="@cell.ColSpan"></td>
-                                        }
-                                        else
-                                        {
-                                            <td style=@StyleHorizontalAlignment(decimalCellType.HorizontalAlignment) colspan="@cell.ColSpan">@Config.FormattedDecimals((decimal)cell.Value, decimalCellType.MinDecimalPlaces)</td>
-                                        }
-                                    }
-                                                                        
+                                        <td style=@StyleHorizontalAlignment(decimalCellType.HorizontalAlignment) colspan="@cell.ColSpan">@(cell.Value is null ? string.Empty : Config.FormattedDecimals((decimal)cell.Value, decimalCellType.MinDecimalPlaces))</td>
+                                    }                                                                        
                                     break;
 
                                 case CellType.IntegerCellType:
-                                    CellType.IntegerCellType integerCellType = (CellType.IntegerCellType)cell.CellType;
+                                    CellType.IntegerCellType integerCellType = (CellType.IntegerCellType)cell.CellType;                                    
                                     if (cell.IsEditable)
                                     {
                                         <td style=@StyleHorizontalAlignment(integerCellType.HorizontalAlignment) colspan="@cell.ColSpan">
@@ -186,7 +147,7 @@
                                                                max="@integerCellType.MaxValue"
                                                                style="@StyleHorizontalAlignment(integerCellType.HorizontalAlignment)"
                                                                ControlStyle="@StyleHorizontalAlignment(integerCellType.HorizontalAlignment)"
-                                                               Value="(int?)cell.Value"
+                                                               Value="cell.Value is null ? null : (int?)cell.Value"
                                                                ReadOnly="@(!cell.IsEditable)"
                                                                ValueChanged="@(async (value) => { await OnCellValueChanged(cell, new ChangeEventArgs() { Value = value } ); })">
                                             </FluentNumberInput>
@@ -194,14 +155,7 @@
                                     }
                                     else
                                     {
-                                        if (cell.Value is null)
-                                        {
-                                            <td style=@StyleHorizontalAlignment(integerCellType.HorizontalAlignment) colspan="@cell.ColSpan"></td>
-                                        }
-                                        else
-                                        {
-                                            <td style=@StyleHorizontalAlignment(integerCellType.HorizontalAlignment) colspan="@cell.ColSpan">@Cells[column.Id, row].Value</td>
-                                        }
+                                        <td style=@StyleHorizontalAlignment(integerCellType.HorizontalAlignment) colspan="@cell.ColSpan">@(cell.Value is null ? string.Empty : cell.Value.ToString())</td>
                                     }
                                     break;
 
@@ -210,19 +164,33 @@
                                     if (cell.IsEditable)
                                     {
                                         <td style=@StyleHorizontalAlignment(textCellType.HorizontalAlignment) colspan="@cell.ColSpan">
-                                        <FluentTextInput Width="100%"  
-                                                         id="@Cells[column.Id, row].Key"
-                                                         style="@StyleHorizontalAlignment(textCellType.HorizontalAlignment)"
-                                                         ControlStyle="@StyleHorizontalAlignment(textCellType.HorizontalAlignment)"
-                                                         Value="@cell.Value.ToString()"
-                                                         ValueChanged="@(async (value) => { await OnCellValueChanged(cell, new ChangeEventArgs() { Value = value } ); })" 
-                                                         MaxLength="@textCellType.MaxLength">
-                                            </FluentTextInput>                                            
+                                            @if (textCellType.IsMultiline)
+                                            {
+                                                <FluentTextArea Width="100%"
+                                                                 id="@Cells[column.Id, row].Key"
+                                                                 style="@StyleHorizontalAlignment(textCellType.HorizontalAlignment)"
+                                                                 ControlStyle="@StyleHorizontalAlignment(textCellType.HorizontalAlignment)"
+                                                                 Value="@(cell.Value is null ? string.Empty : cell.Value.ToString())"
+                                                                 ValueChanged="@(async (value) => { await OnCellValueChanged(cell, new ChangeEventArgs() { Value = value } ); })"
+                                                                 MaxLength="@textCellType.MaxLength">
+                                                </FluentTextArea>
+                                            }
+                                            else
+                                            {
+                                                <FluentTextInput Width="100%"
+                                                                    id="@Cells[column.Id, row].Key"
+                                                                    style="@StyleHorizontalAlignment(textCellType.HorizontalAlignment)"
+                                                                    ControlStyle="@StyleHorizontalAlignment(textCellType.HorizontalAlignment)"
+                                                                    Value="@(cell.Value is null ? string.Empty : cell.Value.ToString())"
+                                                                    ValueChanged="@(async (value) => { await OnCellValueChanged(cell, new ChangeEventArgs() { Value = value } ); })"
+                                                                    MaxLength="@textCellType.MaxLength">
+                                                </FluentTextInput>
+                                            }                                            
                                         </td>
                                     }
                                     else
                                     {
-                                        <td style=@StyleHorizontalAlignment(textCellType.HorizontalAlignment) colspan="@cell.ColSpan">@(cell.Value)</td>
+                                        <td style=@StyleHorizontalAlignment(textCellType.HorizontalAlignment) colspan="@cell.ColSpan">@(cell.Value is null ? string.Empty : cell.Value.ToString())</td>
                                     }
                                     break;
                             }
