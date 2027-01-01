@@ -9,11 +9,11 @@
             <h5>Sort</h5>
             <FluentSpacer Width="10px"></FluentSpacer>
             <FluentStack Orientation="Orientation.Horizontal" Class="container">
-                <FluentButton IconEnd="@(new Icons.Regular.Size20.TextSortAscendingEn())" Appearance="@SortButtonAppearance(JiwaAutoQueryColumn<Model>.SortOrders.Ascending, Column.SortOrder)" title="Sort Ascending" OnClick="_ => Sort(JiwaAutoQueryColumn<Model>.SortOrders.Ascending)">                    
+                <FluentButton IconEnd="@(new Icons.Regular.Size24.TextSortAscendingEn())" Appearance="@SortButtonAppearance(JiwaAutoQueryColumn<Model>.SortOrders.Ascending, Column.SortOrder)" title="Sort Ascending" OnClick="_ => Sort(JiwaAutoQueryColumn<Model>.SortOrders.Ascending)">                    
                     <span>ASC</span>
                 </FluentButton>
 
-                <FluentButton IconEnd="@(new Icons.Regular.Size20.TextSortDescendingEn())" Appearance="@SortButtonAppearance(JiwaAutoQueryColumn<Model>.SortOrders.Descending, Column.SortOrder)" title="Sort Descending" OnClick="_ => Sort(JiwaAutoQueryColumn<Model>.SortOrders.Descending)">                    
+                <FluentButton IconEnd="@(new Icons.Regular.Size24.TextSortDescendingEn())" Appearance="@SortButtonAppearance(JiwaAutoQueryColumn<Model>.SortOrders.Descending, Column.SortOrder)" title="Sort Descending" OnClick="_ => Sort(JiwaAutoQueryColumn<Model>.SortOrders.Descending)">                    
                     <span>DESC</span>
                 </FluentButton>
             </FluentStack>
@@ -30,7 +30,7 @@
                 {
                     <FluentBadge @key="@columnFilter" Content="@($"{columnFilter.FilterOperator.DisplayValue} {columnFilter.FilterValue}")" Size=BadgeSize.ExtraLarge>
                         @* Keep the button above the badge's border overlay so it receives clicks. *@
-                        <FluentButton IconEnd="@(new Icons.Regular.Size20.DismissCircle())" 
+                        <FluentButton IconEnd="@(new Icons.Regular.Size24.DismissCircle())" 
                                       OnClick="_ => RemoveFilter(columnFilter)"
                                       Appearance="ButtonAppearance.Transparent"
                                       Size="ButtonSize.Small"
@@ -55,7 +55,7 @@
 
                         <FluentTextInput Label="Value:" @bind-Value="@NewFilter.FilterValue" Style="max-width: 100%;" />                        
                     </FluentStack>
-                    <FluentButton IconEnd="@(new Icons.Regular.Size20.AddCircle())" OnClick="_ => AddFilter()" Appearance="ButtonAppearance.Primary">
+                    <FluentButton IconEnd="@(new Icons.Regular.Size24.AddCircle())" OnClick="_ => AddFilter()" Appearance="ButtonAppearance.Primary">
                         Add Filter                        
                     </FluentButton>
                 </FluentCard>

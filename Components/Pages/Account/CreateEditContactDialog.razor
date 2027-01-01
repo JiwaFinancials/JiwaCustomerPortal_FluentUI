@@ -20,7 +20,7 @@
             {
                 <FluentBadge @key="@tag" Content="@tag.Text" Size=BadgeSize.ExtraLarge>
                     @* Keep the button above the badge's border overlay so it receives clicks. *@
-                    <FluentButton IconEnd="@(new Icons.Regular.Size20.DismissCircle())"
+                    <FluentButton IconEnd="@(new Icons.Regular.Size24.DismissCircle())"
                                   OnClick="_ => RemoveTag(tag)"
                                   Appearance="ButtonAppearance.Transparent"
                                   Size="ButtonSize.Small"
@@ -40,7 +40,7 @@
                           OptionValueToString="@(tag => tag?.RecID)"
                           @bind-Value="@selectedTagValue" />
             <FluentSpacer Width="10px"></FluentSpacer>
-            <FluentButton IconEnd="@(new Icons.Regular.Size20.AddCircle())" 
+            <FluentButton IconEnd="@(new Icons.Regular.Size24.AddCircle())" 
                 OnClick="(() => AddSelectedTag())" Appearance="ButtonAppearance.Primary">
                 Add Selected Tag
             </FluentButton>

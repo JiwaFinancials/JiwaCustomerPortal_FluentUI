@@ -52,7 +52,7 @@
 
                     @if (WebPortalUserSessionStateContainer?.WebPortalUserSession?.IsAdminRole == true || WebPortalUserSessionStateContainer?.WebPortalUserSession?.AuthProvider == "credentials")
                     {
-                        <FluentButton IconEnd="@(new Icons.Regular.Size20.PersonAdd())" OnClick="(() => CreateContactName())" Appearance="ButtonAppearance.Primary">
+                        <FluentButton IconEnd="@(new Icons.Regular.Size24.PersonAdd())" OnClick="(() => CreateContactName())" Appearance="ButtonAppearance.Primary">
                             Add New Contact
                         </FluentButton>
                     }
@@ -199,7 +199,7 @@
 
                             <FluentSpacer Orientation="Orientation.Vertical" Height="10px"></FluentSpacer>
 
-                            <FluentButton OnClick="(() => CreateSalesOrder())" Appearance="ButtonAppearance.Primary" IconEnd="@(new Icons.Regular.Size20.ShoppingBagAdd())">
+                            <FluentButton OnClick="(() => CreateSalesOrder())" Appearance="ButtonAppearance.Primary" IconEnd="@(new Icons.Regular.Size24.ShoppingBagAdd())">
                                 Create Sales Order
                             </FluentButton>
                         </FluentStack>
@@ -231,7 +231,7 @@
                                               HeaderCellRenderFragmentCallbackMethod="@SalesQuotesGridHeaderCellRenderFragment"></JiwaAPIAutoQueryGrid>
                             <FluentSpacer Orientation="Orientation.Vertical" Height="10px"></FluentSpacer>
 
-                            <FluentButton OnClick="(() => CreateQuote())" Appearance="ButtonAppearance.Primary" IconEnd="@(new Icons.Regular.Size20.ShoppingBagAdd())">
+                            <FluentButton OnClick="(() => CreateQuote())" Appearance="ButtonAppearance.Primary" IconEnd="@(new Icons.Regular.Size24.ShoppingBagAdd())">
                                 Create Quote
                             </FluentButton>
                         </FluentStack>

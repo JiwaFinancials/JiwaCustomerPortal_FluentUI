@@ -1,32 +1,32 @@
 ﻿@inject WebPortalUserSessionStateContainer WebPortalUserSessionStateContainer
 
 <FluentNav Id="main-menu" Width="260px">
-    <FluentNavItem Href="/" Match="NavLinkMatch.All" IconRest="@(new Icons.Regular.Size20.Home())" IconActive="@(new Icons.Filled.Size20.Home())">Home</FluentNavItem>
+    <FluentNavItem Href="/" Match="NavLinkMatch.All" IconRest="@(new Icons.Regular.Size24.Home())" IconActive="@(new Icons.Filled.Size24.Home())">Home</FluentNavItem>
     
     @if (WebPortalUserSessionStateContainer.WebPortalUserSession is null)
     {
-        <FluentNavItem Href="User/SignIn" IconRest="@(new Icons.Regular.Size20.PersonAvailable())" IconActive="@(new Icons.Filled.Size20.PersonAvailable())">Sign In</FluentNavItem>
+        <FluentNavItem Href="User/SignIn" IconRest="@(new Icons.Regular.Size24.PersonAvailable())" IconActive="@(new Icons.Filled.Size24.PersonAvailable())">Sign In</FluentNavItem>
     }
     else
     {
-        <FluentNavItem Href="User/SignOut" IconRest="@(new Icons.Regular.Size20.SignOut())" IconActive="@(new Icons.Filled.Size20.SignOut())">Sign Out</FluentNavItem>
-        <FluentNavItem Href="User/Profile" IconRest="@(new Icons.Regular.Size20.PersonInfo())" IconActive="@(new Icons.Filled.Size20.PersonInfo())">Profile</FluentNavItem>
+        <FluentNavItem Href="User/SignOut" IconRest="@(new Icons.Regular.Size24.SignOut())" IconActive="@(new Icons.Filled.Size24.SignOut())">Sign Out</FluentNavItem>
+        <FluentNavItem Href="User/Profile" IconRest="@(new Icons.Regular.Size24.PersonInfo())" IconActive="@(new Icons.Filled.Size24.PersonInfo())">Profile</FluentNavItem>
 
         @if (WebPortalUserSessionStateContainer.WebPortalUserSession.AuthProvider != "credentials")
         {
-            <FluentNavItem Href="Account" IconRest="@(new Icons.Regular.Size20.PersonAccounts())" IconActive="@(new Icons.Filled.Size20.PersonAccounts())">Account</FluentNavItem>
+            <FluentNavItem Href="Account" IconRest="@(new Icons.Regular.Size24.PersonAccounts())" IconActive="@(new Icons.Filled.Size24.PersonAccounts())">Account</FluentNavItem>
         }
         else
         {
-            <FluentNavItem Href="Customers" IconRest="@(new Icons.Regular.Size20.PersonAccounts())" IconActive="@(new Icons.Filled.Size20.PersonAccounts())">Customers</FluentNavItem>
+            <FluentNavItem Href="Customers" IconRest="@(new Icons.Regular.Size24.PersonAccounts())" IconActive="@(new Icons.Filled.Size24.PersonAccounts())">Customers</FluentNavItem>
         }        
 
         @if (Config.ShowDiagnostics)
         {
-            <FluentNavItem Href="Diagnostics" IconRest="@(new Icons.Regular.Size20.Info())" IconActive="@(new Icons.Filled.Size20.Info())">Diagnostics</FluentNavItem>
+            <FluentNavItem Href="Diagnostics" IconRest="@(new Icons.Regular.Size24.Info())" IconActive="@(new Icons.Filled.Size24.Info())">Diagnostics</FluentNavItem>
         }
 
-        <FluentNavItem Href="Products" IconRest="@(new Icons.Regular.Size20.AppsBulletList())" IconActive="@(new Icons.Filled.Size20.AppsBulletList())">Products</FluentNavItem>
+        <FluentNavItem Href="Products" IconRest="@(new Icons.Regular.Size24.AppsListDetail())" IconActive="@(new Icons.Filled.Size24.AppsListDetail())">Products</FluentNavItem>
     }
 </FluentNav>
 
