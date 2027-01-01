@@ -1,0 +1,274 @@
+@page "/SalesQuote/{InvoiceId}"
+@using JiwaCustomerPortal_FluentUI.Components.AutoQueryGrid.Inventory
+@using JiwaCustomerPortal_FluentUI.Components.Grid.CustomField
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
+@using JiwaCustomerPortal_FluentUI.Components.Grid;
+
+@inject ProtectedLocalStorage ProtectedLocalStore
+@inject NavigationManager NavigationManager
+@inject WebPortalUserSessionStateContainer WebPortalUserSessionStateContainer
+@inject BrowserService BrowserService
+@inject IDialogService DialogService
+@inject INotificationService NotificationService
+
+<PageTitle>Sales Order</PageTitle>
+
+@if (APIRequestInProgressCount > 0)
+{
+    <Throbber></Throbber>
+}
+
+<StatusMessage Message="@statusMessage"/>
+
+@if (CustomFieldLookupRenderFragment != null)
+{
+    @CustomFieldLookupRenderFragment
+}
+
+@if (salesQuote != null)
+{
+    <FluentCard Appearance="@CardAppearance.Filled">
+
+        <FluentGrid Spacing="1" AdaptiveRendering="true" Width="100%">
+
+            <FluentGridItem Xs="12">
+                <div style="display: flex; align-items: flex-end; gap: 8px; width: 100%;">
+                    <div style="flex: 0 0 90px;"><FluentLabel>Invoice No.</FluentLabel></div>
+                    <div style="flex: 1 1 0; min-width: 0; max-width: 240px;">
+                        <FluentTextInput Width="100%" Value="@salesQuote.QuoteNo" ReadOnly=true />
+                    </div>
+                    <div style="display: flex; align-items: flex-end; gap: 8px; margin-left: auto; flex-shrink: 0;">
+                        <FluentBadge Content="@SalesQuoteStatusBadgeText" Size=BadgeSize.Large Color="@SalesQuoteStatusBadgeColor" />
+
+                        <a href="/SalesQuotePDF/@SelectedHistory.QuoteHistoryID" target="_blank" rel="noopener noreferrer">
+                            <FluentIcon Value="@(new Icons.Regular.Size48.Print())" Color="@Color.Primary" />
+                        </a>
+                    </div>
+                </div>
+            </FluentGridItem>
+
+            <FluentGridItem Xs="12">
+                <div style="display: flex; align-items: flex-end; gap: 8px; width: 100%;">
+                    <div style="flex: 0 0 90px;"><FluentLabel>Customer</FluentLabel></div>
+                    <div style="flex: 1 1 0; min-width: 0;">
+                        <FluentTextInput Width="100%" Value="@($"{salesQuote.DebtorAccountNo} - {salesQuote.DebtorName}")" ReadOnly=true />
+                    </div>
+                </div>
+            </FluentGridItem>         
+
+            <FluentGridItem Xs="12">
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; width: 100%;">
+
+                    <div style="display: flex; align-items: flex-end; gap: 8px; flex: 0 1 338px; min-width: 0;">
+                        <div style="flex: 0 0 90px;"><FluentLabel>Date</FluentLabel></div>
+                        <div style="flex: 1 1 0; min-width: 0; max-width: 240px;">
+                            <FluentDatePicker Width="100%"
+                                              Value="@salesQuote.InvoiceInitDate" ReadOnly="@(!IsEditable)"
+                                              ValueChanged="@(async (DateTime? date) => await SalesQuoteChanged(dto => dto.InvoiceInitDate = date))" />
+                        </div>
+                    </div>
+
+                    <div style="display: flex; align-items: flex-end; gap: 8px; flex: 0 1 338px; min-width: 0;">
+                        <div style="flex: 0 0 90px;"><FluentLabel>Order No.</FluentLabel></div>
+                        <div style="flex: 1 1 0; min-width: 0; max-width: 240px;">
+                            <FluentTextInput Width="100%" Value="@salesQuote.OrderNo" ReadOnly="@(!IsEditable)"
+                                             @onchange=" @(async (e) =>
+                                                                          {
+                                                                              await SalesQuoteChanged((dtoSalesQuote) =>
+                                                                              {
+                                                                                  dtoSalesQuote.OrderNo = e.Value.ToString();
+                                                                              });
+                                                                          })" />
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: flex-end; gap: 8px; flex: 0 1 338px; min-width: 0;">
+                        <div style="flex: 0 0 90px;"><FluentLabel>Reference</FluentLabel></div>
+                        <div style="flex: 1 1 0; min-width: 0; max-width: 240px;">
+                            <FluentTextInput Width="100%" Value="@salesQuote.SOReference" ReadOnly="@(!IsEditable)"
+                                             @onchange=" @(async (e) =>
+                                                                          {
+                                                                              await SalesQuoteChanged((dtoSalesQuote) =>
+                                                                              {
+                                                                                  dtoSalesQuote.SOReference = e.Value.ToString();
+                                                                              });
+                                                                          })" />
+                        </div>
+                    </div>
+
+                </div>
+            </FluentGridItem>
+
+            <FluentGridItem Xs="12">
+                <div style="display: flex; align-items: flex-end; gap: 8px; width: 100%;">
+                    <div style="flex: 0 0 90px;"><FluentLabel>Snapshot</FluentLabel></div>
+                    <div style="flex: 1 1 0; min-width: 0;">
+                        <FluentSelect Width="fit-content"
+                                      Style="max-width: 100%;" 
+                                      Appearance="@ListAppearance.Outline"
+                                      Items="@salesQuote.Histories"
+                                      TOption="JiwaFinancials.Jiwa.JiwaServiceModel.SalesQuotes.SalesQuoteHistory"
+                                      TValue="JiwaFinancials.Jiwa.JiwaServiceModel.SalesQuotes.SalesQuoteHistory"
+                                      OptionText="@(history => $"{history?.Ref}")"
+                                      OptionValueToString="@(history => history?.QuoteHistoryID)"
+                                      Value="@SelectedHistory"
+                                      @onchange="SelectedHistoryChange" />
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0;">
+                        <div style="width: 30px; height: 20px;">
+                            <FluentImage Source="@($"data:image/png;base64,{Convert.ToBase64String(Config.Currencies[salesQuote.CurrencyID].Picture)}")" Fit="ImageFit.Contain" />
+                        </div>
+                        @salesQuote.CurrencyShortName
+                    </div>
+                </div>
+            </FluentGridItem>
+
+        </FluentGrid>
+    </FluentCard>
+
+    <FluentTabs ActiveTabId="@SelectedTabId" ActiveTabIdChanged="OnSelectTab">        
+        <FluentTab Id="Items-tab" Header="Items">
+            <FluentCard Appearance="@CardAppearance.Filled">
+                <Grid @ref="@SalesQuoteLinesGrid" Name="SalesQuoteLines" Cells="@SalesQuoteLinesGridCells" CellButtonClicked="@SalesQuoteLinesGrid_CellButtonClicked" CellChanged="@SalesQuoteLinesGrid_CellChanged" DisplayMethod="@DisplaySalesQuoteLines" />
+            </FluentCard>
+
+            <FluentSpacer Orientation="Orientation.Vertical" Height="10px"></FluentSpacer>
+
+            <FluentGrid Spacing="1" AdaptiveRendering="true" Width="100%">
+                <FluentGridItem Xs="12" Sm="4">
+                    <FluentCard Appearance="@CardAppearance.Filled">
+                        <Grid @ref="@FreightGrid" Name="Freight" Cells="@FreightGridCells" CellChanged="@FreightGrid_CellChanged" DisplayMethod="@DisplayFreight" />
+                    </FluentCard>
+                </FluentGridItem>
+
+                <FluentGridItem Xs="12" Sm="4">
+                </FluentGridItem>
+
+                <FluentGridItem Xs="12" Sm="4" Justify="JustifyContent.FlexEnd">
+                    <FluentCard Appearance="@CardAppearance.Filled">
+                        <Grid @ref="@TotalsGrid" Name="Totals" Cells="@TotalsGridCells" DisplayMethod="@DisplayTotals" />
+                    </FluentCard>
+                </FluentGridItem>
+            </FluentGrid>
+
+            <FluentSpacer Orientation="Orientation.Vertical" Height="10px"></FluentSpacer>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; width: 100%;">
+                @if (IsEditable)
+                {
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                        <FluentButton OnClick="(() => AddInventoryItem())" Appearance="ButtonAppearance.Primary" IconEnd="@(new Icons.Regular.Size20.CollectionsAdd())">
+                            Add Item
+                        </FluentButton>
+                        <FluentButton OnClick="(() => AddSalesQuoteCommentLine())" Appearance="ButtonAppearance.Primary" IconEnd="@(new Icons.Regular.Size20.CommentAdd())">
+                            Add Comment
+                        </FluentButton>
+                    </div>
+                }
+
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; justify-content: flex-end;">
+                    <FluentButton OnClick="(() => AcceptSalesQuote())" Appearance="ButtonAppearance.Primary" IconEnd="@(new Icons.Regular.Size24.CheckmarkCircle())">
+                        Accept
+                    </FluentButton>
+                    <FluentButton OnClick="(() => DeclineSalesQuote())" Appearance="ButtonAppearance.Default" IconEnd="@(new Icons.Regular.Size24.EmojiSad())">
+                        Decline
+                    </FluentButton>
+                </div>
+            </div>
+        </FluentTab>
+
+        <FluentTab Id="Shipping-tab" Header="Shipping">
+            
+            <FluentCard Appearance="@CardAppearance.Filled">
+                    
+                <h5>Shipping Address</h5>
+
+                <FluentGrid Spacing="1" AdaptiveRendering="true" Width="100%">
+                    <FluentGridItem Xs="12" Md="6">
+                        <FluentGrid Spacing="1" AdaptiveRendering="true" Width="100%" style="overflow-wrap: anywhere;">
+                            <FluentGridItem Xs="2" Style="display: flex; align-items: flex-end;">Addressee</FluentGridItem>
+                            <FluentGridItem Xs="10">
+                                <FluentTextInput Width="100%"
+                                                 Value="@salesQuote.DeliveryAddressee"
+                                                 ReadOnly="@(!IsEditable)"
+                                                 @onchange=" @(async (e) => { await SalesQuoteChanged((dtoSalesQuote) => { dtoSalesQuote.DeliveryAddressee = e.Value.ToString();}); })" />
+                            </FluentGridItem>
+
+                            <FluentGridItem Xs="2" Style="display: flex; align-items: flex-end;">Contact Name</FluentGridItem>
+                            <FluentGridItem Xs="10">
+                                <FluentTextInput Width="100%"
+                                                 Value="@salesQuote.DeliveryAddressContactName"
+                                                 ReadOnly="@(!IsEditable)"
+                                                 @onchange=" @(async (e) => { await SalesQuoteChanged((dtoSalesQuote) => { dtoSalesQuote.DeliveryAddressContactName = e.Value.ToString(); }); })" />
+                            </FluentGridItem>
+
+                            <FluentGridItem Xs="2" Style="display: flex; align-items: flex-end;">Address 1</FluentGridItem>
+                            <FluentGridItem Xs="10">
+                                <FluentTextInput Width="100%"
+                                                 Value="@salesQuote.DeliveryAddress1"
+                                                 ReadOnly="@(!IsEditable)"
+                                                 @onchange=" @(async (e) => { await SalesQuoteChanged((dtoSalesQuote) => { dtoSalesQuote.DeliveryAddress1 = e.Value.ToString(); }); })" />
+                            </FluentGridItem>
+
+                            <FluentGridItem Xs="2" Style="display: flex; align-items: flex-end;">Address 2</FluentGridItem>
+                            <FluentGridItem Xs="10">
+                                <FluentTextInput Width="100%"
+                                                 Value="@salesQuote.DeliveryAddress2"
+                                                 ReadOnly="@(!IsEditable)"
+                                                 @onchange=" @(async (e) => { await SalesQuoteChanged((dtoSalesQuote) => { dtoSalesQuote.DeliveryAddress2 = e.Value.ToString(); }); })" />
+                            </FluentGridItem>
+
+                            <FluentGridItem Xs="2" Style="display: flex; align-items: flex-end;">State</FluentGridItem>
+                            <FluentGridItem Xs="10">
+                                <FluentTextInput Width="100%"
+                                                 Value="@salesQuote.DeliveryAddressState"
+                                                 ReadOnly="@(!IsEditable)"
+                                                 @onchange=" @(async (e) => { await SalesQuoteChanged((dtoSalesQuote) => { dtoSalesQuote.DeliveryAddressState = e.Value.ToString(); }); })" />
+                            </FluentGridItem>
+
+                            <FluentGridItem Xs="2" Style="display: flex; align-items: flex-end;">Suburb</FluentGridItem>
+                            <FluentGridItem Xs="10">
+                                <FluentTextInput Width="100%"
+                                                 Value="@salesQuote.DeliveryAddressSuburb"
+                                                 ReadOnly="@(!IsEditable)"
+                                                 @onchange=" @(async (e) => { await SalesQuoteChanged((dtoSalesQuote) => { dtoSalesQuote.DeliveryAddressSuburb = e.Value.ToString(); }); })" />
+                            </FluentGridItem>
+
+                            <FluentGridItem Xs="2" Style="display: flex; align-items: flex-end;">Postcode</FluentGridItem>
+                            <FluentGridItem Xs="10">
+                                <FluentTextInput Width="100%"
+                                                 Value="@salesQuote.DeliveryAddressPostcode"
+                                                 ReadOnly="@(!IsEditable)"
+                                                 @onchange=" @(async (e) => { await SalesQuoteChanged((dtoSalesQuote) => { dtoSalesQuote.DeliveryAddressPostcode = e.Value.ToString(); }); })" />
+                            </FluentGridItem>
+
+                            <FluentGridItem Xs="2" Style="display: flex; align-items: flex-end;">Country</FluentGridItem>
+                            <FluentGridItem Xs="10">
+                                <FluentTextInput Width="100%"
+                                                 Value="@salesQuote.DeliveryAddressCountry"
+                                                 ReadOnly="@(!IsEditable)"
+                                                 @onchange=" @(async (e) => { await SalesQuoteChanged((dtoSalesQuote) => { dtoSalesQuote.DeliveryAddressCountry = e.Value.ToString(); }); })" />
+                            </FluentGridItem>
+                        </FluentGrid>
+                    </FluentGridItem>
+                    <FluentGridItem Xs="12" Md="6">                        
+                        <FluentTextArea Width="100%" Height="100px"
+                                        Label="Delivery Instructions"
+                                        Value="@salesQuote.DeliveryAddressCourierDetails"
+                                        ReadOnly="@(!IsEditable)"
+                                        @onchange=" @(async (e) => { await SalesQuoteChanged((dtoSalesQuote) => { dtoSalesQuote.DeliveryAddressCourierDetails = e.Value.ToString(); }); })" />
+
+                        <FluentTextArea Width="100%" Height="100px"
+                                        Label="Notes"
+                                        Value="@salesQuote.DeliveryAddressNotes"
+                                        ReadOnly="@(!IsEditable)"
+                                        @onchange=" @(async (e) => { await SalesQuoteChanged((dtoSalesQuote) => { dtoSalesQuote.DeliveryAddressNotes = e.Value.ToString(); }); })" />                        
+                    </FluentGridItem>
+                </FluentGrid>
+            </FluentCard>
+        </FluentTab>
+
+        <FluentTab Id="CustomFields-tab" Header="Custom Fields">
+                    <CustomFieldGrid @ref="@SalesQuoteCustomFieldsGrid" Name="SalesQuoteCustomFieldsGrid" PageHost="@this" CustomFields="@((WebPortalUserSessionStateContainer.WebPortalUserSession?.AuthProvider == "credentials") ? Config.StaffLogin_SalesQuoteCustomFields : Config.CustomerLogin_SalesQuoteCustomFields)" CustomFieldValuesHost="@salesQuote" IsEditable="@IsEditable" CustomFieldChanged="@SalesQuoteCustomFieldsGrid_CustomFieldChanged"></CustomFieldGrid>                    
+        </FluentTab>
+    </FluentTabs>    
+}

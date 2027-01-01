@@ -1,0 +1,37 @@
+﻿@inherits FluentDialogInstance
+@inject WebPortalUserSessionStateContainer WebPortalUserSessionStateContainer
+
+<FluentDialogBody>
+    <FluentTextArea Label="Reason for declining (optional)" @bind-Value="@QuoteDeclineInfo.DeclineReason" Width="100%" Height="200px" />
+</FluentDialogBody>
+
+@code {   
+
+    // A class is updatable, simple types are not
+    [Parameter]
+    public QuoteDeclineInfo QuoteDeclineInfo { get; set; } = new();
+
+    // Initialize the dialog
+    protected override void OnInitializeDialog(DialogOptionsHeader header, DialogOptionsFooter footer)
+    {        
+        footer.SecondaryAction.Visible = true;        
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+    }
+
+    // Handle the action click
+    protected override async Task OnActionClickedAsync(bool primary)
+    {
+        if (primary)
+        {
+            await DialogInstance.CloseAsync();
+        }
+        else
+        {
+            await DialogInstance.CancelAsync();
+        }
+    }
+}
