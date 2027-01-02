@@ -28,7 +28,14 @@
                               ["Price"] = "Price",
                               ["AvailableStock"] = "Available Stock"
                           } )
-                          CompactNavigationButtons="true"
+                          ColumnWidths=@(new Dictionary<string, string>
+                          {
+                              ["PartNo"] = "15%",
+                              ["Description"] = "60%",
+                              ["Price"] = "15%",
+                              ["AvailableStock"] = "10%"
+                          } )
+                          CompactNavigationButtons="false"
                           ItemSelectable="true"
                           HiddenColumns=@(new List<string>() { "InventoryID" })
                           NoAuthenticationTokenCallbackMethod="@NoAuthenticationToken"

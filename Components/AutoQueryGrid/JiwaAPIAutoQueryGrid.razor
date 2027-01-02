@@ -27,7 +27,19 @@
     <FluentText Block="true" Size="TextSize.Size100">Page @CurrentPageDisplayNumber() of @(PageCount() + 1), Showing Results @FirstRecordNumber() to @LastRecordNumber() of @RecordCount()</FluentText>    
 }
 
-<table data-selectable="@(ShowSelectedCheckboxColumn ? "" : "no-check")" id="@Name">
+<table data-selectable="@(ShowSelectedCheckboxColumn ? "" : "no-check")" id="@Name" style="width: 100%; table-layout: fixed;">
+    <colgroup>
+        @foreach (var column in Columns.Where(x => !x.IsHidden).OrderBy(x => x.DisplayOrder))
+        {
+            ColumnWidths.TryGetValue(column.Id, out var width);
+            <col style="@(width is null ? null : $"width: {width};")" />
+        }
+        @if (AddSelectButtonColumn)
+        {
+            <col style="width: 80px;" />
+        }
+    </colgroup>
+
     <thead>
         <tr>
             @foreach (JiwaAutoQueryColumn<Model> column in Columns.Where(x => !x.IsHidden).OrderBy(x => x.DisplayOrder))
@@ -63,7 +75,6 @@
 @if (ShowPageNavigation)
 {
     int currentPageIndex = CurrentPageNumber();
-    int currentPageDisplayNumber = currentPageIndex + 1;
     int pageCount = PageCount();
 
     if (CompactNavigationButtons)
@@ -71,17 +82,17 @@
         // for cases where there may be limited space, CompactNavigationButtons can be used and we display only the << < PageNo. > >> buttons
         @if (pageCount > 0)
         {
-            <FluentButton OnClick="(() => OnPageBlockClick(0))" Disabled="@TakePreviousDisbled()" Class="page-action">&lt;&lt;</FluentButton>
-            <FluentButton OnClick="OnTakePreviousClick" Disabled="@TakePreviousDisbled()" Class="page-action">&lt;</FluentButton>
-            <FluentButton OnClick="OnTakeNextClick" Disabled="@TakeNextDisbled()" Class="page-action">&gt;</FluentButton>
-            <FluentButton OnClick="(() => OnPageBlockClick(pageCount))" Disabled="@TakeNextDisbled()" Class="page-action">&gt;&gt;</FluentButton>
+            <FluentButton id="PaginationFirstPage" OnClick="(() => OnPageBlockClick(0))" Disabled="@TakePreviousDisbled()" Style="width: 48px; min-width: 48px">&lt;&lt;</FluentButton>
+            <FluentButton id="PaginationPreviousPage" OnClick="OnTakePreviousClick" Disabled="@TakePreviousDisbled()" Style="width: 48px; min-width: 48px">&lt;</FluentButton>
+            <FluentButton id="PaginationNextPage" OnClick="OnTakeNextClick" Disabled="@TakeNextDisbled()" Style="width: 48px; min-width: 48px">&gt;</FluentButton>
+            <FluentButton id="PaginationLastPage"  OnClick="(() => OnPageBlockClick(pageCount))" Disabled="@TakeNextDisbled()" Style="width: 48px; min-width: 48px">&gt;&gt;</FluentButton>
         }
     }
     else
     {        
         @if (pageCount > 0)
         {
-            <FluentButton OnClick="OnTakePreviousClick" Disabled="@TakePreviousDisbled()" Class="page-action">&lt;</FluentButton>
+            <FluentButton id="PaginationPreviousPage" OnClick="OnTakePreviousClick" Disabled="@TakePreviousDisbled()" Style="width: 48px; min-width: 48px">&lt;</FluentButton>
         }
 
         if (pageCount > 7)
@@ -90,67 +101,42 @@
             {
                 if (currentPageIndex > pageCount - 5)
                 {
+                    int x = currentPageIndex;
+                    x = x + 1;
+                    x = x - 1;
                     // We're at the end - we display the first page number, elipses and the last 5 page numbers
-                    <FluentButton OnClick="(() => OnPageBlockClick(0))" Class="page-action" Appearance="@PageButtonStyle(1)"> 1</FluentButton>
-                    <FluentButton Disabled Class="page-action"> ... </FluentButton>
-
-                    // We need a declare a SEPARATE variable for each button index because the value passed to the lambdas PageBlockClick and PageButtonStyle will not be
-                    // what you expect if you just use the same variable, incrementing along.
-                    // Yay for the web!
-
-                    int pageIndexMinusFour = pageCount - 4;
-                    currentPageDisplayNumber = pageCount - 3;
-                    <FluentButton OnClick="(() => OnPageBlockClick(pageIndexMinusFour))" Class="page-action" Appearance="@PageButtonStyle(pageIndexMinusFour)"> @currentPageDisplayNumber</FluentButton>
-
-                    int pageIndexMinusThree = pageCount - 3;
-                    currentPageDisplayNumber++;
-                    <FluentButton OnClick="(() => OnPageBlockClick(pageIndexMinusThree))" Class="page-action" Appearance="@PageButtonStyle(pageIndexMinusThree)"> @currentPageDisplayNumber</FluentButton>
-
-                    int pageIndexMinusTwo = pageCount - 2;
-                    currentPageDisplayNumber++;
-                    <FluentButton OnClick="(() => OnPageBlockClick(pageIndexMinusTwo))" Class="page-action" Appearance="@PageButtonStyle(pageIndexMinusTwo)"> @currentPageDisplayNumber</FluentButton>
-
-                    int pageIndexMinusOne = pageCount - 1;
-                    currentPageDisplayNumber++;
-                    <FluentButton OnClick="(() => OnPageBlockClick(pageIndexMinusOne))" Class="page-action" Appearance="@PageButtonStyle(pageIndexMinusOne)"> @currentPageDisplayNumber</FluentButton>
-
-                    int pageIndex = pageCount;
-                    currentPageDisplayNumber++;
-                    <FluentButton OnClick="(() => OnPageBlockClick(pageIndex))" Class="page-action" Appearance="@PageButtonStyle(pageIndex)"> @currentPageDisplayNumber</FluentButton>
+                    <FluentButton id="PaginationFirstPage" OnClick="(() => OnPageBlockClick(0))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(1)">1</FluentButton>
+                    <FluentButton id="PaginationElipsesFirst" Disabled Style="width: 48px; min-width: 48px"> ... </FluentButton> 
+                    <FluentButton id="PaginationPageBlock0" OnClick="(() => OnPageBlockClick(pageCount - 4))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(pageCount - 4)">@(pageCount - 3)</FluentButton>
+                    <FluentButton id="PaginationPageBlock1" OnClick="(() => OnPageBlockClick(pageCount - 3))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(pageCount - 3)">@(pageCount - 2)</FluentButton>
+                    <FluentButton id="PaginationPageBlock2" OnClick="(() => OnPageBlockClick(pageCount - 2))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(pageCount - 2)">@(pageCount - 1)</FluentButton>
+                    <FluentButton id="PaginationPageBlock3" OnClick="(() => OnPageBlockClick(pageCount - 1))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(pageCount - 1)">@(pageCount)</FluentButton>
+                    <FluentButton id="PaginationPageBlock4" OnClick="(() => OnPageBlockClick(pageCount))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(pageCount)">@(pageCount + 1)</FluentButton>
                 }
                 else
                 {
                     // display first page number, elipses, the 3 middle pages (prior to current, current, next) and then elipses and last page number
-                    <FluentButton OnClick="(() => OnPageBlockClick(0))" Class="page-action" Appearance="@PageButtonStyle(1)"> 1</FluentButton>
-                    <FluentButton Disabled Class="page-action"> ... </FluentButton>
-                    int pageIndexMinusOne = currentPageIndex - 1;
-                    currentPageDisplayNumber--;
-                    <FluentButton OnClick="(() => OnPageBlockClick(pageIndexMinusOne))" Class="page-action" Appearance="@PageButtonStyle(pageIndexMinusOne)"> @currentPageDisplayNumber</FluentButton>
-
-                    currentPageDisplayNumber++;
-                    <FluentButton OnClick="(() => OnPageBlockClick(currentPageIndex))" Class="page-action" Appearance="@PageButtonStyle(currentPageIndex)"> @currentPageDisplayNumber</FluentButton>
-
-                    int pageIndexPlusOne = currentPageIndex + 1;
-                    currentPageDisplayNumber++;
-                    <FluentButton OnClick="(() => OnPageBlockClick(pageIndexPlusOne))" Class="page-action" Appearance="@PageButtonStyle(pageIndexPlusOne)"> @currentPageDisplayNumber</FluentButton>
-
-                    <FluentButton Disabled Class="page-action"> ... </FluentButton>
-
-                    <FluentButton OnClick="(() => OnPageBlockClick(pageCount))" Class="page-action" Appearance="@PageButtonStyle(@pageCount)"> @PageDisplayCount()</FluentButton>
+                    <FluentButton id="PaginationPage1" OnClick="(() => OnPageBlockClick(0))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(1)">1</FluentButton>
+                    <FluentButton id="PaginationPageBlockElipsesFirstPage" Disabled Style="width: 48px; min-width: 48px"> ... </FluentButton>                    
+                    <FluentButton id="PaginationPageBlock0" OnClick="(() => OnPageBlockClick(currentPageIndex - 1))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(currentPageIndex - 1)">@(currentPageIndex)</FluentButton>
+                    <FluentButton id="PaginationPageBlock1" OnClick="(() => OnPageBlockClick(currentPageIndex))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(currentPageIndex)">@(currentPageIndex + 1)</FluentButton>
+                    <FluentButton id="PaginationPageBlock2" OnClick="(() => OnPageBlockClick(currentPageIndex + 1))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(currentPageIndex + 1)">@(currentPageIndex + 2)</FluentButton>
+                    <FluentButton id="PaginationPageBlockElipsesLastPage" Disabled Style="width: 48px; min-width: 48px"> ... </FluentButton>
+                    <FluentButton OnClick="(() => OnPageBlockClick(pageCount))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(@pageCount)">@PageDisplayCount()</FluentButton>
                 }
             }
             else
             {
                 // current page is within the first 5, display them and then elipses and last page number
                 @if (pageCount > 5)
-                {
-                    <FluentButton OnClick="(() => OnPageBlockClick(0))" Class="page-action" Appearance="@PageButtonStyle(0)"> 1</FluentButton>
-                    <FluentButton OnClick="(() => OnPageBlockClick(1))" Class="page-action" Appearance="@PageButtonStyle(1)"> 2</FluentButton>
-                    <FluentButton OnClick="(() => OnPageBlockClick(2))" Class="page-action" Appearance="@PageButtonStyle(2)"> 3</FluentButton>
-                    <FluentButton OnClick="(() => OnPageBlockClick(3))" Class="page-action" Appearance="@PageButtonStyle(3)"> 4</FluentButton>
-                    <FluentButton OnClick="(() => OnPageBlockClick(4))" Class="page-action" Appearance="@PageButtonStyle(4)"> 5</FluentButton>
-                    <FluentButton Disabled Class="page-action"> ... </FluentButton>
-                    <FluentButton OnClick="(() => OnPageBlockClick(pageCount))" Class="page-action" Appearance="@PageButtonStyle(@pageCount)"> @PageDisplayCount()</FluentButton>
+                {                    
+                    <FluentButton id="PaginationPageBlock0" OnClick="(() => OnPageBlockClick(0))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(0)">1</FluentButton>
+                    <FluentButton id="PaginationPageBlock1" OnClick="(() => OnPageBlockClick(1))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(1)">2</FluentButton>
+                    <FluentButton id="PaginationPageBlock2" OnClick="(() => OnPageBlockClick(2))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(2)">3</FluentButton>
+                    <FluentButton id="PaginationPageBlock3" OnClick="(() => OnPageBlockClick(3))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(3)">4</FluentButton>
+                    <FluentButton id="PaginationPageBlock4" OnClick="(() => OnPageBlockClick(4))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(4)">5</FluentButton>
+                    <FluentButton id="PaginationPageBlockElipsesLastPage" Disabled Style="width: 48px; min-width: 48px">...</FluentButton>
+                    <FluentButton id="PaginationPageBlockNextPage" OnClick="(() => OnPageBlockClick(pageCount))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(@pageCount)">@PageDisplayCount()</FluentButton>
                 }
                 else
                 {
@@ -159,7 +145,7 @@
                     {
                         int pageNum = i;
                         int pageDisplayNum = pageNum + 1;
-                        <FluentButton OnClick="(() => OnPageBlockClick(pageNum))" Class="page-action" Appearance="@PageButtonStyle(pageNum)"> @pageDisplayNum</FluentButton>
+                        <FluentButton OnClick="(() => OnPageBlockClick(pageNum))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(pageNum)">@pageDisplayNum</FluentButton>
                     }
                 }
             }
@@ -170,13 +156,13 @@
             for (int i = 1; i <= pageCount + 1; i++)
             {
                 int pageNumber = i;
-                <FluentButton OnClick="(() => OnPageBlockClick(pageNumber - 1))" Class="page-action" Appearance="@PageButtonStyle(pageNumber - 1)"> @pageNumber</FluentButton>
+                <FluentButton OnClick="(() => OnPageBlockClick(pageNumber - 1))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(pageNumber - 1)">@pageNumber</FluentButton>
             }
         }
 
         @if (pageCount > 0)
         {
-            <FluentButton OnClick="OnTakeNextClick" Disabled="@TakeNextDisbled()" Class="page-action">&gt;</FluentButton>
+            <FluentButton id="PaginationLast?" OnClick="OnTakeNextClick" Disabled="@TakeNextDisbled()" Style="width: 48px; min-width: 48px">&gt;</FluentButton>
         }
     }
 }
@@ -286,30 +272,36 @@
                 switch (dataType)
                 {
                     case Type _ when dataType == typeof(Decimal):
-                        dataCellRenderFragment =@<td style="text-align: end;">@PropertyValue(item, columnId) </td>;
+                        dataCellRenderFragment =@<td style="text-align: end;">@PropertyValue(item, columnId)</td>;
                         break;
                     case Type _ when dataType == typeof(int):
-                        dataCellRenderFragment =@<td style="text-align: end;">@PropertyValue(item, columnId) </td>;
+                        dataCellRenderFragment =@<td style="text-align: end;">@PropertyValue(item, columnId)</td>;
                         break;
                     case Type _ when dataType == typeof(DateTime):
                         DateTime dateValue = PropertyValue<DateTime>(item, columnId);
                         dataCellRenderFragment =@<td style="text-align: end;">@dateValue.Date.ToString(@BrowserService.DateFormat)</td>;
                         break;
                     case Type _ when dataType == typeof(string):
-                        dataCellRenderFragment = @<td style="text-align: start">@PropertyValue(item, columnId) </td>;
+                        object textValue = PropertyValue(item, columnId);
+                        if (textValue is null)
+                        {
+                            textValue = string.Empty;
+                        }
+                        
+                        dataCellRenderFragment = @<td style="text-align: start"><FluentText Block="true" Truncate="true" Nowrap="true">@textValue.ToString()</FluentText></td>;
                         break;
                     case Type _ when dataType == typeof(bool):
                         if (PropertyValue<bool>(item, columnId))
                         {
                             dataCellRenderFragment =@<td style="text-align: center;">
-                                        <svg fill = "#000000" width = "20px" height = "20px" viewBox = "0 -1.5 27 27" xmlns = "http://www.w3.org/2000/svg"><path d = "m24 24h-24v-24h18.4v2.4h-16v19.2h20v-8.8h2.4v11.2zm-19.52-12.42 1.807-1.807 5.422 5.422 13.68-13.68 1.811 1.803-15.491 15.491z" /></svg>
-                                    </td>;
+                            <FluentIcon Value="@(new Icons.Regular.Size24.CheckboxChecked())" />
+                            </td>;
                         }
                         else
                         {
                             dataCellRenderFragment = @<td style="text-align: center;">
-                                        <svg fill = "#000000" width = "20px" height = "20px" viewBox = "0 -0.5 25 25" xmlns = "http://www.w3.org/2000/svg"><path d = "m24 24h-24v-24h24.8v24zm-1.6-2.4v-19.2h-20v19.2z" /></svg>
-                                    </td>;
+                            <FluentIcon Value="@(new Icons.Regular.Size24.CheckboxUnchecked())" />                                        
+                            </td>;
                         }
                         break;
 

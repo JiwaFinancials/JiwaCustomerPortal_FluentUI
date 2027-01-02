@@ -33,7 +33,9 @@
 
             <FluentGridItem Xs="12">
                 <div style="display: flex; align-items: flex-end; gap: 8px; width: 100%;">
-                    <div style="flex: 0 0 90px;"><FluentLabel>Invoice No.</FluentLabel></div>
+                    <div style="flex: 0 0 90px;">
+                        <FluentLabel>Invoice No.</FluentLabel>
+                    </div>
                     <div style="flex: 1 1 0; min-width: 0; max-width: 240px;">
                         <FluentTextInput Width="100%" Value="@salesOrder.InvoiceNo" ReadOnly=true />
                     </div>
@@ -60,7 +62,9 @@
 
             <FluentGridItem Xs="12">
                 <div style="display: flex; align-items: flex-end; gap: 8px; width: 100%;">
-                    <div style="flex: 0 0 90px;"><FluentLabel>Customer</FluentLabel></div>
+                    <div style="flex: 0 0 90px;">
+                        <FluentLabel>Customer</FluentLabel>
+                    </div>
                     <div style="flex: 1 1 0; min-width: 0;">
                         <FluentTextInput Width="100%" Value="@($"{salesOrder.DebtorAccountNo} - {salesOrder.DebtorName}")" ReadOnly=true />
                     </div>
@@ -71,7 +75,9 @@
                 <div style="display: flex; flex-wrap: wrap; gap: 8px; width: 100%;">
 
                     <div style="display: flex; align-items: flex-end; gap: 8px; flex: 0 1 338px; min-width: 0;">
-                        <div style="flex: 0 0 90px;"><FluentLabel>Date</FluentLabel></div>
+                        <div style="flex: 0 0 90px;">
+                            <FluentLabel>Date</FluentLabel>
+                        </div>
                         <div style="flex: 1 1 0; min-width: 0; max-width: 240px;">
                             <FluentDatePicker Width="100%"
                                               Value="@salesOrder.InvoiceInitDate" ReadOnly="@(!IsEditable)"
@@ -80,7 +86,9 @@
                     </div>
 
                     <div style="display: flex; align-items: flex-end; gap: 8px; flex: 0 1 338px; min-width: 0;">
-                        <div style="flex: 0 0 90px;"><FluentLabel>Order No.</FluentLabel></div>
+                        <div style="flex: 0 0 90px;">
+                            <FluentLabel>Order No.</FluentLabel>
+                        </div>
                         <div style="flex: 1 1 0; min-width: 0; max-width: 240px;">
                             <FluentTextInput Width="100%" Value="@salesOrder.OrderNo" ReadOnly="@(!IsEditable)"
                                              @onchange=" @(async (e) =>
@@ -93,7 +101,9 @@
                         </div>
                     </div>
                     <div style="display: flex; align-items: flex-end; gap: 8px; flex: 0 1 338px; min-width: 0;">
-                        <div style="flex: 0 0 90px;"><FluentLabel>Reference</FluentLabel></div>
+                        <div style="flex: 0 0 90px;">
+                            <FluentLabel>Reference</FluentLabel>
+                        </div>
                         <div style="flex: 1 1 0; min-width: 0; max-width: 240px;">
                             <FluentTextInput Width="100%" Value="@salesOrder.SOReference" ReadOnly="@(!IsEditable)"
                                              @onchange=" @(async (e) =>

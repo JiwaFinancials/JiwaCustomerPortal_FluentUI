@@ -42,6 +42,8 @@ namespace JiwaCustomerPortal_FluentUI.Components.AutoQueryGrid
         [Parameter]
         public Dictionary<string, string> CaptionMaps { get; set; } = new Dictionary<string, string>();
         [Parameter]
+        public Dictionary<string, string> ColumnWidths { get; set; } = new();
+        [Parameter]
         public bool ItemSelectable { get; set; } = false;
         [Parameter]
         public bool AddSelectButtonColumn { get; set; } = false;
@@ -463,7 +465,7 @@ namespace JiwaCustomerPortal_FluentUI.Components.AutoQueryGrid
             }
             else
             {
-                if (AutoQuery.Skip != null)
+                if (AutoQuery.Skip != null && AutoQuery.Take != null)
                 {
                     return ((int)AutoQuery.Skip + (int)AutoQuery.Take > Response.Total) ? Response.Total : (int)AutoQuery.Skip + (int)AutoQuery.Take;
                 }
@@ -481,7 +483,7 @@ namespace JiwaCustomerPortal_FluentUI.Components.AutoQueryGrid
 
         public int CurrentPageNumber()
         {
-            if (AutoQuery?.Skip != null)
+            if (AutoQuery?.Skip != null && AutoQuery.Take != null)
             {
                 return (int)AutoQuery.Skip / (int)AutoQuery.Take;
             }
@@ -498,7 +500,7 @@ namespace JiwaCustomerPortal_FluentUI.Components.AutoQueryGrid
 
         public int PageCount()
         {
-            if (Response != null)
+            if (Response != null && AutoQuery.Take != null)
             {
                 return (Response.Total - 1) / (int)AutoQuery.Take;
             }

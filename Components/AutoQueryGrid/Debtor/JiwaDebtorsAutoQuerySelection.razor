@@ -18,6 +18,11 @@
                       CompactNavigationButtons="@CompactNavigationButtons"
                       HiddenColumns=@(new List<String> {"DebtorID"})
                       CaptionMaps=@(new Dictionary<string, string> { ["AccountNo"] = "Account No." } )
+                      ColumnWidths=@(new Dictionary<string, string>
+                      {
+                          ["AccountNo"] = "20%",
+                          ["Name"] = "80%"
+                      } )
                       ItemSelectable="true"
                       AddSelectButtonColumn="false"                      
                       ItemSelectedCallbackMethod="@ItemSelected"

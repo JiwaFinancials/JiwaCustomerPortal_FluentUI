@@ -41,6 +41,14 @@
                                           ["AvailableStock"] = "Available Stock",
                                           ["SellPrice"] = "List Price"
                                       } )
+                                      ColumnWidths=@(new Dictionary<string, string>
+                                      {
+                                          ["PartNo"] = "15%",
+                                          ["Description"] = "40%",
+                                          ["ClassificationDescription"] = "15%",
+                                          ["AvailableStock"] = "10%",
+                                          ["SellPrice"] = "10%"
+                                      } )
                                       HiddenColumns=@(new List<string>() { "InventoryID", "RRPPrice", "Category1Description", "Category2Description", "Category3Description" })
                                       NoAuthenticationTokenCallbackMethod="@NoAuthenticationToken"
                                       AuthType="AuthTypes.JiwaAPISessionId"
