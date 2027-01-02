@@ -36,7 +36,7 @@
         }
         @if (AddSelectButtonColumn)
         {
-            <col style="width: 80px;" />
+            <col style="width: 110px;" />
         }
     </colgroup>
 
@@ -77,14 +77,18 @@
     int currentPageIndex = CurrentPageNumber();
     int pageCount = PageCount();
 
-    if (CompactNavigationButtons)
+    <FluentStack Class="container" Orientation="Orientation.Horizontal">
+    @if (CompactNavigationButtons)
     {
         // for cases where there may be limited space, CompactNavigationButtons can be used and we display only the << < PageNo. > >> buttons
         @if (pageCount > 0)
-        {
-            <FluentButton id="PaginationFirstPage" OnClick="(() => OnPageBlockClick(0))" Disabled="@TakePreviousDisbled()" Style="width: 48px; min-width: 48px">&lt;&lt;</FluentButton>
+        {            
+            <FluentButton id="PaginationFirstPage" OnClick="(() => OnPageBlockClick(0))" Disabled="@TakePreviousDisbled()" Style="width: 48px; min-width: 48px">&lt;&lt;</FluentButton>            
+            <FluentSpacer Width="5px" Orientation="Orientation.Horizontal"></FluentSpacer>
             <FluentButton id="PaginationPreviousPage" OnClick="OnTakePreviousClick" Disabled="@TakePreviousDisbled()" Style="width: 48px; min-width: 48px">&lt;</FluentButton>
+            <FluentSpacer Width="5px" Orientation="Orientation.Horizontal"></FluentSpacer>
             <FluentButton id="PaginationNextPage" OnClick="OnTakeNextClick" Disabled="@TakeNextDisbled()" Style="width: 48px; min-width: 48px">&gt;</FluentButton>
+            <FluentSpacer Width="5px" Orientation="Orientation.Horizontal"></FluentSpacer>
             <FluentButton id="PaginationLastPage"  OnClick="(() => OnPageBlockClick(pageCount))" Disabled="@TakeNextDisbled()" Style="width: 48px; min-width: 48px">&gt;&gt;</FluentButton>
         }
     }
@@ -106,22 +110,34 @@
                     x = x - 1;
                     // We're at the end - we display the first page number, elipses and the last 5 page numbers
                     <FluentButton id="PaginationFirstPage" OnClick="(() => OnPageBlockClick(0))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(1)">1</FluentButton>
+                        <FluentSpacer Width="5px" Orientation="Orientation.Horizontal"></FluentSpacer>
                     <FluentButton id="PaginationElipsesFirst" Disabled Style="width: 48px; min-width: 48px"> ... </FluentButton> 
+                        <FluentSpacer Width="5px" Orientation="Orientation.Horizontal"></FluentSpacer>
                     <FluentButton id="PaginationPageBlock0" OnClick="(() => OnPageBlockClick(pageCount - 4))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(pageCount - 4)">@(pageCount - 3)</FluentButton>
+                        <FluentSpacer Width="5px" Orientation="Orientation.Horizontal"></FluentSpacer>
                     <FluentButton id="PaginationPageBlock1" OnClick="(() => OnPageBlockClick(pageCount - 3))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(pageCount - 3)">@(pageCount - 2)</FluentButton>
+                        <FluentSpacer Width="5px" Orientation="Orientation.Horizontal"></FluentSpacer>
                     <FluentButton id="PaginationPageBlock2" OnClick="(() => OnPageBlockClick(pageCount - 2))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(pageCount - 2)">@(pageCount - 1)</FluentButton>
+                        <FluentSpacer Width="5px" Orientation="Orientation.Horizontal"></FluentSpacer>
                     <FluentButton id="PaginationPageBlock3" OnClick="(() => OnPageBlockClick(pageCount - 1))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(pageCount - 1)">@(pageCount)</FluentButton>
+                        <FluentSpacer Width="5px" Orientation="Orientation.Horizontal"></FluentSpacer>
                     <FluentButton id="PaginationPageBlock4" OnClick="(() => OnPageBlockClick(pageCount))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(pageCount)">@(pageCount + 1)</FluentButton>
                 }
                 else
                 {
                     // display first page number, elipses, the 3 middle pages (prior to current, current, next) and then elipses and last page number
                     <FluentButton id="PaginationPage1" OnClick="(() => OnPageBlockClick(0))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(1)">1</FluentButton>
-                    <FluentButton id="PaginationPageBlockElipsesFirstPage" Disabled Style="width: 48px; min-width: 48px"> ... </FluentButton>                    
+                        <FluentSpacer Width="5px" Orientation="Orientation.Horizontal"></FluentSpacer>
+                    <FluentButton id="PaginationPageBlockElipsesFirstPage" Disabled Style="width: 48px; min-width: 48px"> ... </FluentButton>                         <FluentSpacer Width="5px" Orientation="Orientation.Horizontal"></FluentSpacer>
+                        <FluentSpacer Width="5px" Orientation="Orientation.Horizontal"></FluentSpacer>
                     <FluentButton id="PaginationPageBlock0" OnClick="(() => OnPageBlockClick(currentPageIndex - 1))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(currentPageIndex - 1)">@(currentPageIndex)</FluentButton>
+                        <FluentSpacer Width="5px" Orientation="Orientation.Horizontal"></FluentSpacer>
                     <FluentButton id="PaginationPageBlock1" OnClick="(() => OnPageBlockClick(currentPageIndex))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(currentPageIndex)">@(currentPageIndex + 1)</FluentButton>
+                        <FluentSpacer Width="5px" Orientation="Orientation.Horizontal"></FluentSpacer>
                     <FluentButton id="PaginationPageBlock2" OnClick="(() => OnPageBlockClick(currentPageIndex + 1))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(currentPageIndex + 1)">@(currentPageIndex + 2)</FluentButton>
+                        <FluentSpacer Width="5px" Orientation="Orientation.Horizontal"></FluentSpacer>
                     <FluentButton id="PaginationPageBlockElipsesLastPage" Disabled Style="width: 48px; min-width: 48px"> ... </FluentButton>
+                        <FluentSpacer Width="5px" Orientation="Orientation.Horizontal"></FluentSpacer>
                     <FluentButton OnClick="(() => OnPageBlockClick(pageCount))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(@pageCount)">@PageDisplayCount()</FluentButton>
                 }
             }
@@ -131,11 +147,17 @@
                 @if (pageCount > 5)
                 {                    
                     <FluentButton id="PaginationPageBlock0" OnClick="(() => OnPageBlockClick(0))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(0)">1</FluentButton>
+                        <FluentSpacer Width="5px" Orientation="Orientation.Horizontal"></FluentSpacer>
                     <FluentButton id="PaginationPageBlock1" OnClick="(() => OnPageBlockClick(1))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(1)">2</FluentButton>
+                        <FluentSpacer Width="5px" Orientation="Orientation.Horizontal"></FluentSpacer>
                     <FluentButton id="PaginationPageBlock2" OnClick="(() => OnPageBlockClick(2))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(2)">3</FluentButton>
+                        <FluentSpacer Width="5px" Orientation="Orientation.Horizontal"></FluentSpacer>
                     <FluentButton id="PaginationPageBlock3" OnClick="(() => OnPageBlockClick(3))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(3)">4</FluentButton>
+                        <FluentSpacer Width="5px" Orientation="Orientation.Horizontal"></FluentSpacer>
                     <FluentButton id="PaginationPageBlock4" OnClick="(() => OnPageBlockClick(4))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(4)">5</FluentButton>
+                        <FluentSpacer Width="5px" Orientation="Orientation.Horizontal"></FluentSpacer>
                     <FluentButton id="PaginationPageBlockElipsesLastPage" Disabled Style="width: 48px; min-width: 48px">...</FluentButton>
+                        <FluentSpacer Width="5px" Orientation="Orientation.Horizontal"></FluentSpacer>
                     <FluentButton id="PaginationPageBlockNextPage" OnClick="(() => OnPageBlockClick(pageCount))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(@pageCount)">@PageDisplayCount()</FluentButton>
                 }
                 else
@@ -146,6 +168,7 @@
                         int pageNum = i;
                         int pageDisplayNum = pageNum + 1;
                         <FluentButton OnClick="(() => OnPageBlockClick(pageNum))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(pageNum)">@pageDisplayNum</FluentButton>
+                            <FluentSpacer Width="5px" Orientation="Orientation.Horizontal"></FluentSpacer>
                     }
                 }
             }
@@ -156,7 +179,8 @@
             for (int i = 1; i <= pageCount + 1; i++)
             {
                 int pageNumber = i;
-                <FluentButton OnClick="(() => OnPageBlockClick(pageNumber - 1))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(pageNumber - 1)">@pageNumber</FluentButton>
+                <FluentButton OnClick="(() => OnPageBlockClick(pageNumber - 1))" Style="width: 48px; min-width: 48px" Appearance="@PageButtonStyle(pageNumber - 1)">@pageNumber</FluentButton>                    
+                <FluentSpacer Width="5px" Orientation="Orientation.Horizontal"></FluentSpacer>
             }
         }
 
@@ -165,6 +189,7 @@
             <FluentButton id="PaginationLast?" OnClick="OnTakeNextClick" Disabled="@TakeNextDisbled()" Style="width: 48px; min-width: 48px">&gt;</FluentButton>
         }
     }
+    </FluentStack>
 }
 
 @code 

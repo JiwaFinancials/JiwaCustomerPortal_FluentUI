@@ -598,19 +598,8 @@ namespace JiwaCustomerPortal_FluentUI.Components.AutoQueryGrid
             {
                 return;
             }
-            
-            if (AddSelectButtonColumn)
-            {
-                // We don't use OnSelectItem if the button is present, otherwise the ItemSelectedCallbackMethod gets invoked twice - once for
-                // the row click and once for the button click
-                // So we simply set the SelectedItem
-                SelectedItem = item;
-            }
-            else
-            {
-                // if there is no select button column, then clicking the row itself selects the item
-                OnSelectItem(item);
-            }
+
+            OnSelectItem(item);
         }
     }
 }

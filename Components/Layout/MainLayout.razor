@@ -1,5 +1,6 @@
 ﻿@rendermode InteractiveServer
 @inherits LayoutComponentBase
+@implements IDisposable
 @using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
 
 @inject IThemeService ThemeService
@@ -76,13 +77,10 @@
     </FluentLayoutItem>
 
     <FluentLayoutItem Area="LayoutArea.Footer">
-        <div style="display: flex">
-            <FluentLink Href="https://www.fluentui-blazor.net" Target="LinkTarget.Blank" IconEnd="@(new Icons.Regular.Size16.ArrowExit())">
-                Documentation and demos
-                </FluentLink>
+        <div style="display: flex">       
             <FluentSpacer />
-                <FluentLink Href="https://learn.microsoft.com/en-us/aspnet/core/blazor" Target="LinkTarget.Blank" IconEnd="@(new Icons.Regular.Size16.ArrowExit())">
-                About Blazor
+            <FluentLink Href="https://github.com/JiwaFinancials/JiwaCustomerPortal_FluentUI" Target="LinkTarget.Blank" IconEnd="@(new Icons.Regular.Size16.ArrowExit())">
+                About this portal
             </FluentLink>
         </div>
     </FluentLayoutItem>
@@ -98,7 +96,19 @@
 
 @code {
     private bool _isDarkMode;
-    private string? statusMessage;    
+    private string? statusMessage;
+
+    protected override void OnInitialized()
+    {
+        WebPortalUserSessionStateContainer.OnChange += OnSessionChanged;
+    }
+
+    private void OnSessionChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        WebPortalUserSessionStateContainer.OnChange -= OnSessionChanged;
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
