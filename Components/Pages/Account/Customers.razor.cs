@@ -790,7 +790,7 @@ namespace JiwaCustomerPortal_FluentUI.Components.Pages.Account
             switch (Column.Id)
             {
                 case "Status":
-                    markup = $"<td style='text-align: center'>{System.Net.WebUtility.HtmlEncode(Column.Caption)}</td>";
+                    markup = $"<th style='text-align: center'>{System.Net.WebUtility.HtmlEncode(Column.Caption)}</th>";
                     break;
             }
 

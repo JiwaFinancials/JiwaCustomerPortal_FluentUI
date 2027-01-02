@@ -261,6 +261,8 @@
 
     private async Task ItemSelected(JiwaFinancials.Jiwa.JiwaServiceModel.Tables.Or.v_Jiwa_Inventory_Item_ListOR item)
     {
+        SelectedProductImageIndex = 0;
+
         if (item == null)
         {
             return;

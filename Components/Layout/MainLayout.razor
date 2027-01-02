@@ -12,7 +12,7 @@
 <FluentLayout>
     <FluentLayoutItem Area="LayoutArea.Header">
         <FluentLayoutHamburger />
-        <FluentText Weight="TextWeight.Bold" Size="TextSize.Size600">Jiwa Customer Portal</FluentText>
+        <FluentText Weight="TextWeight.Bold" Size="TextSize.Size600">@Config.CompanyName Customer Portal</FluentText>
         <FluentSpacer />
 
         @{
@@ -39,6 +39,8 @@
             }
             else
             {                
+                <FluentText Weight="TextWeight.Bold" Size="TextSize.Size600" Style="margin-inline-end: 8px;">@session.DebtorName</FluentText>
+
                 <FluentProfileMenu Title="@($"{session.DebtorContactNameFirstName} {session.DebtorContactNameSurname}")"
                                    StatusSize=BadgeSize.Medium
                                    ImageInitials="@($"{session.DebtorContactNameFirstName.FirstOrDefault()}{session.DebtorContactNameSurname.FirstOrDefault()}")"

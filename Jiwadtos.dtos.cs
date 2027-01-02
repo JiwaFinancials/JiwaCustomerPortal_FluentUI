@@ -140,6 +140,15 @@ namespace JiwaFinancials.Jiwa.JiwaServiceModel
         public virtual string IN_PhysicalID { get; set; }
         public virtual string LogicalWarehouseDescription { get; set; }
         public virtual string PhysicalWarehouseDescription { get; set; }
+        public virtual string CompanyName { get; set; }
+        public virtual string CompanyABN { get; set; }
+        public virtual string CompanyAddress1 { get; set; }
+        public virtual string CompanyAddress2 { get; set; }
+        public virtual string CompanyAddress3 { get; set; }
+        public virtual string CompanyAddress4 { get; set; }
+        public virtual string CompanyPhone { get; set; }
+        public virtual string CompanyEmail { get; set; }
+        public virtual string CompanyWebsite { get; set; }
     }
 
     [Route("/Debtors/ContactNames/{ContactNameID}/PasswordReset", "POST")]

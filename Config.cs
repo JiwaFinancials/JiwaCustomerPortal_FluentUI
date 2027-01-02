@@ -27,6 +27,15 @@ namespace JiwaCustomerPortal_FluentUI
         public static string? LogicalWarehouseDescription { get; set; }
         public static string? IN_PhysicalID { get; set; }
         public static string? PhysicalWarehouseDescription { get; set; }
+        public static string? CompanyName { get; set; }
+        public static string? CompanyABN { get; set; }
+        public static string? CompanyAddress1 { get; set; }
+        public static string? CompanyAddress2 { get; set; }
+        public static string? CompanyAddress3 { get; set; }
+        public static string? CompanyAddress4 { get; set; }
+        public static string? CompanyPhone { get; set; }
+        public static string? CompanyEmail { get; set; }
+        public static string? CompanyWebsite { get; set; }
 
         public static string? _ServiceStackJsonAPIClientVersion;
         public static string ServiceStackJsonAPIClientVersion
@@ -243,6 +252,16 @@ namespace JiwaCustomerPortal_FluentUI
             LogicalWarehouseDescription = response.LogicalWarehouseDescription ?? string.Empty;
             IN_PhysicalID = response.IN_PhysicalID ?? string.Empty;
             PhysicalWarehouseDescription = response.PhysicalWarehouseDescription ?? string.Empty;
+
+            CompanyName = response.CompanyName ?? string.Empty;
+            CompanyABN = response.CompanyABN ?? string.Empty;
+            CompanyAddress1 = response.CompanyAddress1 ?? string.Empty;
+            CompanyAddress2 = response.CompanyAddress2 ?? string.Empty;
+            CompanyAddress3 = response.CompanyAddress3 ?? string.Empty;
+            CompanyAddress4 = response.CompanyAddress4 ?? string.Empty;
+            CompanyPhone = response.CompanyPhone ?? string.Empty;
+            CompanyEmail = response.CompanyEmail ?? string.Empty;
+            CompanyWebsite = response.CompanyWebsite ?? string.Empty;
 
             if (string.IsNullOrWhiteSpace(LogicalWarehouseDescription))
             {

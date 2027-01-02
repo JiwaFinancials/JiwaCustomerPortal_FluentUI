@@ -113,6 +113,10 @@
                             AutoQuery="@StartupLogEntryQuery"
                             NoAuthenticationTokenCallbackMethod="@NoAuthenticationToken"
                             APIExceptionCallbackMethod="@APIException"
+                            ColumnWidths=@(new Dictionary<string, string>
+                            {                                  
+                                ["Description"] = "60%"                                
+                            })
                             DataCellRenderFragmentCallbackMethod="@StartUpLogGridDataCellRenderFragment"></JiwaAPIAutoQueryGrid>    
 </FluentCard>
 
