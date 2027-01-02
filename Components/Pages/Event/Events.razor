@@ -1,0 +1,137 @@
+@page "/Events"
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
+@inject ProtectedLocalStorage ProtectedLocalStore
+@inject NavigationManager NavigationManager
+@inject WebPortalUserSessionStateContainer WebPortalUserSessionStateContainer
+@inject BrowserService BrowserService
+@inject IDialogService DialogService
+
+<PageTitle>Events</PageTitle>
+
+@if (APIRequestInProgressCount > 0)
+{
+    <Throbber></Throbber>
+}
+
+<StatusMessage Message="@statusMessage" />
+
+<FluentCard Appearance="@CardAppearance.Filled">            
+    <h5 >Upcoming Events</h5>
+    @if (EligibleEvents?.Count == 0)
+    {
+        <h4>No upcoming events - check back later.</h4>
+    }
+    else
+    {        
+        <table class="table-striped">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Title</th>
+                    <th>Summary</th>
+                    <th>Number Sessions</th>
+                    <th>Duration (minutes)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (EligibleEvent eligibleEvent in EligibleEvents)
+                {
+                    <tr>
+                        <td>
+                            <FluentButton OnClick="(() => ToggleViewSessions(eligibleEvent))" 
+                                Appearance="ButtonAppearance.Primary" 
+                                IconEnd="@(eligibleEvent.isExpanded ? new Icons.Regular.Size24.ArrowCollapseAll() : new Icons.Regular.Size24.ArrowExpandAll())">                                    
+                            </FluentButton>
+                        </td>
+
+                        <td @onclick=" (()=> ToggleViewSessions(eligibleEvent))"><h6>@eligibleEvent.Title</h6></td>
+                        <td>@((MarkupString)eligibleEvent.Summary)</td>
+                        <td>@eligibleEvent.EventSessions?.Count</td>
+                        <td>@eligibleEvent.SessionDurationInMinutes</td>
+                    </tr>
+
+                    if (eligibleEvent.isExpanded && eligibleEvent.EventSessions != null)
+                    {
+                        <tr>
+                            <td></td>
+                            <td colspan="4">
+                                <h5>Sessions</h5>
+                                    
+                                <table class="table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Time</th>
+                                            <th>Number Registered Attendees</th>                                                        
+                                            <th>Register</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        @foreach (EventSession eventSession in eligibleEvent.EventSessions)
+                                        {
+                                            <tr>
+                                                <td>@eventSession.SessionStartDateTime.ToString("dddd, dd MMMM yyyy")</td>
+                                                <td>@eventSession.SessionStartDateTime.ToLocalTime().ToString("h:mm tt") - @eventSession.SessionStartDateTime.ToLocalTime().AddMinutes(eligibleEvent.SessionDurationInMinutes).ToString("h:mm tt")</td>
+                                                @if(eventSession.IsRegistered)
+                                                {
+                                                    <td class="text-end align-middle">
+                                                        <FluentBadge Content="You are registered" Size=BadgeSize.Large IconEnd="@(new Icons.Regular.Size24.CheckboxPerson())" />
+                                                        @eventSession.NumberRegisteredAttendees of @eligibleEvent.MaxAttendees
+                                                    </td>
+
+                                                    @if (eventSession.SessionStartDateTime < DateTime.Now)
+                                                    {
+                                                        // session is the past, cannot deregister
+                                                        <td>
+                                                        </td>
+                                                    }
+                                                    else
+                                                    {
+                                                        <td>
+                                                            <FluentButton OnClick="(() => DeregisterAttendance(eligibleEvent, eventSession))" Appearance="ButtonAppearance.Outline" IconEnd="@(new Icons.Regular.Size24.DismissCircle())" style="background-color:transparent; color:red">
+                                                                Deregister attendance
+                                                            </FluentButton>
+                                                        </td>
+                                                    }                                                                    
+                                                }
+                                                else
+                                                {
+                                                    <td class="text-end align-middle">@eventSession.NumberRegisteredAttendees of @eligibleEvent.MaxAttendees</td>
+
+                                                    @if (eventSession.SessionStartDateTime < DateTime.Now)
+                                                    {
+                                                        // session is the past, cannot register
+                                                        <td>
+                                                        </td>
+                                                    }                                                                    
+                                                    else
+                                                    {
+                                                        @if (eligibleEvent.EventSessions.Count(x => x.IsRegistered) == 0)
+                                                        {
+                                                            <td>
+                                                                <FluentButton OnClick="(() => RegisterAttendance(eligibleEvent, eventSession))" Appearance="ButtonAppearance.Primary" IconEnd="@(new Icons.Regular.Size24.AddCircle())">
+                                                                    Register for this session
+                                                                </FluentButton>
+                                                            </td>
+                                                        }
+                                                        else
+                                                        {
+                                                            <td>
+                                                            </td>
+                                                        }
+                                                    }
+                                                }                                                                
+                                                                
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>                                    
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>        
+    }                  
+</FluentCard>
